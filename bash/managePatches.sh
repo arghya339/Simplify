@@ -7,7 +7,7 @@ shopt -s extglob
 managePatches() {
   mapfile -t patchNames < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .name' $sourceDir/patches-$patchesVersion.json)
   mapfile -t patchDescriptions < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | (.description | tostring | gsub("\n"; " "))' $sourceDir/patches-$patchesVersion.json)
-  mapfile -t compatibleVersions < <(jq -c --arg pkg "$package" '.[] | .compatiblePackages[]? | select( if .name? and (.name|type)=="string" then .name == $pkg else if .versions? and (.versions|type)=="object" then .versions.packageName == $pkg elif .versions? and (.versions|type)=="array" then any(.versions[]?.packageName? == $pkg) else false end end ) | ( if .versions? and (.versions|type)=="array" then .versions else .versions.targets? // [] | map(.version) end )' $sourceDir/patches-$patchesVersion.json)
+  mapfile -t compatibleVersions < <(jq -c --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | [.compatiblePackages[]? | select(if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end) | (if .versions? and (.versions|type)=="array" then .versions else .versions.targets? // [] | map(.version) end)] | flatten' $sourceDir/patches-$patchesVersion.json)
   if [ "$patches" == "d4n3436/revanced-patches-android5" ] || [ "$patches" == "inotia00/revanced-patches-arsclib" ]; then
     mapfile -t excludeds < <(jq -r --arg pkg "$package" '.[] | select(.compatiblePackages[]?.name == $pkg) | .excluded' $sourceDir/patches-$patchesVersion.json)
     patchUses=()
@@ -133,7 +133,7 @@ managePatches() {
 
     highlightedItemName="${patchNames[$highlightedItem]}"
     [ -n "${itemsVersions[$highlightedItemName]}" ] && echo "${itemsVersions[$highlightedItemName]}"
-    [ -n "${itemsDescriptions[$highlightedItemName]}" ] && echo -ne "ⓘ ${itemsDescriptions[$highlightedItemName]}"
+    ([ -n "${itemsDescriptions[$highlightedItemName]}" ] && [ "${itemsDescriptions[$highlightedItemName]}" != "null" ]) && echo -ne "ⓘ ${itemsDescriptions[$highlightedItemName]}"
   }
 
   printf '\033[?25l'

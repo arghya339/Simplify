@@ -11,7 +11,7 @@ patchingWorkflow() {
     menu APKSources bButtons && APKSource="${APKSources[selected]}"
     case "$APKSource" in
       APKMirror)
-        mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | .versions[]?' $sourceDir/apps.json)
+        [ "$cli" == "MorpheApp/morphe-cli" ] && mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.versions? // [] | reverse[])' $sourceDir/apps.json) || mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | .versions[]?' $sourceDir/apps.json)
         if [ ${#versions[@]} -gt 1 ]; then
           if menu versions cButtons; then
             version="${versions[selected]}"

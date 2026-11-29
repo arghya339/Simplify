@@ -188,14 +188,14 @@ while true; do
       fi
       if [ $cliVersion -ge 5 ]; then
         owners=(custom)
-        checkInternet && owners+=($(curl -sL ${ghAuthH} "https://api.github.com/repos/Jman-Github/ReVanced-Patch-Bundles/contents/patch-bundles?ref=bundles" | jq -r '.[].name | sub("-patch-bundles$"; "")'))
+        checkInternet && owners+=($(curl -sL ${ghAuthH} "https://api.github.com/repos/arghya339/ReVanced-Patch-Bundles/contents/patch-bundles?ref=bundles" | jq -r '.[].name | sub("-patch-bundles$"; "")'))
         if menu owners bButtons; then
           owner="${owners[selected]}"
           case "$owner" in
             custom)
               [ $cliVersion -eq 6 ] && patchesList="https://raw.githubusercontent.com/${patchesSource}/refs/heads/main/patches-list.json" || patchesList="https://api.revanced.app/v4/patches/list"
               read -r -p "patchesjson: " -i "$patchesList" -e patchesjson ;;
-            *) patchesjson="https://raw.githubusercontent.com/Jman-Github/ReVanced-Patch-Bundles/refs/heads/bundles/patch-bundles/${owner}-patch-bundles/${owner}-stable-patches-list.json" ;;
+            *) patchesjson="https://raw.githubusercontent.com/arghya339/ReVanced-Patch-Bundles/refs/heads/bundles/patch-bundles/${owner}-patch-bundles/${owner}-stable-patches-list.json" ;;
           esac
         fi
       else
