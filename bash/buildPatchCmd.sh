@@ -66,7 +66,6 @@ buildPatchCmd() {
   ([ $cli == "inotia00/revanced-cli" ] && [ -n "$ripLib" ]) && patchCmd+=("$ripLib")
   if [ $cli == "MorpheApp/morphe-cli" ]; then
     [ -n "$stripLibs" ] && patchCmd+=("$stripLibs")
-    [ -n "$BytecodeMode" ] && patchCmd+=("--bytecode-mode=$BytecodeMode")
     [ $ContinueOnError == true ] && patchCmd+=("--continue-on-error=true")
   fi
   ([ $isAndroid == true ] && [ "$patches" != "inotia00/revanced-patches-arsclib" ] && [ "$cli" != "MorpheApp/morphe-cli" ]) && patchCmd+=("--custom-aapt2-binary=$PREFIX/bin/aapt2")

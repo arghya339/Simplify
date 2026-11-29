@@ -5,7 +5,6 @@
 isRipLocale=true  # RipLocale: options: true / false | it's delete locale (language) from patched apk file except device specific locale by default
 isRipDpi=true  # RipDpi: options: true / false | it's delete dpi from patched apk file except device specific dpi by default
 isRipLib=true  # RipLib: options: true / false | it's delete lib dir from patched apk file except device specific arch lib by default
-isBytecodeMode="STRIP_FAST"  # https://github.com/MorpheApp/morphe-cli/pull/108
 isContinueOnError=false
 
 isPrintArt=true
@@ -35,8 +34,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib BytecodeMode ContinueOnError printArt AutoUpdatesScript AutoUpdatesDependencies EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isBytecodeMode" "$isContinueOnError" "$isPrintArt" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError printArt AutoUpdatesScript AutoUpdatesDependencies EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdatesTermux); all_value+=("$isAutoUpdatesTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -51,7 +50,6 @@ reloadConfig() {
   RipLocale="$(jq -r '.RipLocale' "$simplifyNextJson" 2>/dev/null)"
   RipDpi="$(jq -r '.RipDpi' "$simplifyNextJson" 2>/dev/null)"
   RipLib="$(jq -r '.RipLib' "$simplifyNextJson" 2>/dev/null)"
-  BytecodeMode=$(jq -r '.BytecodeMode' "$simplifyNextJson" 2>/dev/null)
   ContinueOnError=$(jq -r '.ContinueOnError' "$simplifyNextJson" 2>/dev/null)
 
   printArt="$(jq -r '.printArt' "$simplifyNextJson" 2>/dev/null)"
@@ -767,8 +765,8 @@ configure() {
         done
         ;;
       Advanced)
-        advancedOptions=("Manage GitHub PAT" "Installation Options" "Show Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale BytecodeMode ContinueOnError "Change Java Version" "Java Memory Limits")
-        advancedDescriptions=("increases gh api rate limit" "Install APKs on-device with advanced options" "Enable or disable universal patches across all applications" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Set bytecode mode for Morphe CLI" "Continue patching even if a patch fails" "" "")
+        advancedOptions=("Manage GitHub PAT" "Installation Options" "Show Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale ContinueOnError "Change Java Version" "Java Memory Limits")
+        advancedDescriptions=("increases gh api rate limit" "Install APKs on-device with advanced options" "Enable or disable universal patches across all applications" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Continue patching even if a patch fails" "" "")
         selected_advanced_opt=0
         while true; do
           reloadConfig
@@ -790,17 +788,6 @@ configure() {
               confirmPrompt "RipLocale" "tfButtons" "$RipLocale" && RipLocale=true || RipLocale=false
               config "RipLocale" "$RipLocale"
               ripLocaleGen
-              ;;
-            BytecodeMode)
-              bytecodeModes=(STRIP_SAFE STRIP_FAST)
-              bytecodeModeDescriptions=("Somewhat reduced memory requirements, not as performant as STRIP_FAST but produces a smaller APK files." "The default for CLI, fastest with least memory requirements but produces a bigger APK files.")
-              case "$BytecodeMode" in
-                STRIP_SAFE) SelectedBytecodeMode=0 ;;
-                STRIP_FAST) SelectedBytecodeMode=1 ;;
-              esac
-              menu bytecodeModes bButtons bytecodeModeDescriptions "" $SelectedBytecodeMode && SelectedBytecodeMode=$selected
-              BytecodeMode="${bytecodeModes[SelectedBytecodeMode]}"
-              config "BytecodeMode" "$BytecodeMode"
               ;;
             ContinueOnError)
               confirmPrompt "ContinueOnError" "tfButtons" "$ContinueOnError" && ContinueOnError=true || ContinueOnError=false
