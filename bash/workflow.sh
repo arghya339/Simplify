@@ -4,22 +4,27 @@
 
 patchingWorkflow() {
     hasBeenAntisplit=false
-    unset filePath
+    unset filePath version versionCode
     [ "$appName" != "$package" ] && APKSources=(APKMirror) || APKSources=()
     APKSources+=(Storage)
     { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && ( [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null ); } && APKSources+=(Installed)
     menu APKSources bButtons && APKSource="${APKSources[selected]}"
     case "$APKSource" in
       APKMirror)
-        [ "$cli" == "MorpheApp/morphe-cli" ] && mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.versions? // [] | reverse[])' $sourceDir/apps.json) || mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | .versions[]?' $sourceDir/apps.json)
-        if [ ${#versions[@]} -gt 1 ]; then
-          if menu versions cButtons; then
-            version="${versions[selected]}"
-          else
-            version="${versions[0]}"
-          fi
+        if [ "$cli" == "MorpheApp/morphe-cli" ] || [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
+          mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.vtargets // [] | map(.version | select(. != null)) | reverse[])' "$sourceDir/apps.json")
         else
-          version="${versions[0]}"
+          mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.vtargets // [])[]?.version | select(. != null)' "$sourceDir/apps.json")
+        fi
+        if [ ${#versions[@]} -gt 1 ]; then
+          menu versions cButtons || selected=0
+        else
+          selected=0
+        fi
+        version="${versions[selected]}"
+        if [ "$cli" == "MorpheApp/morphe-cli" ] && [ -n "$version" ]; then
+          ARCH="${cpuAbi^^}"
+          versionCode=$(jq -r --arg pkg "$package" --arg ver "$version" --arg arch "${ARCH//-/_}" '.[] | select(.package == $pkg) | (.vtargets // [])[] | select(type == "object" and .version == $ver) | (.versionCodes[$arch]? // empty)' "$sourceDir/apps.json")
         fi
         pButtons=("<Auto>" "<Manual>"); confirmPrompt "Select versionURL fetching method" "pButtons" && response="Auto" || response="Manual"
         if [ -z "$version" ]; then

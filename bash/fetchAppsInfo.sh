@@ -4,8 +4,7 @@
 
 fetchAppsInfo() {
   echo -e "$running Fetching apps info from APKMirror.."
-  compatiblePackagesJson=$(jq '[.[] | select(.compatiblePackages != null) | .compatiblePackages | if type == "array" then .[] else empty end | {package: (if (.name | type) == "string" then .name else .versions.packageName end), versions: (if (.name | type) == "string" then (if (.versions | type) == "array" then .versions else [] end) else [.versions.targets[]?.version] end)}] | group_by(.package) | map({package: .[0].package, versions: (map(.versions) | flatten | unique | sort | if length == 0 then null else . end)}) | map(select(.package != null))' $patchesJson)
-  totalPackages=$(jq length <<< "$compatiblePackagesJson")
+  compatiblePackagesJson=$(jq '[.[] | select(.compatiblePackages != null) | .compatiblePackages | if type == "array" then .[] else empty end | if (.name | type) == "string" then {package: .name, targets: [((if (.versions | type) == "array" then .versions else [] end)[] | select(. != null) | {version: ., versionCodes: null})]} else {package: .versions.packageName, targets: [(.versions.targets[]? | select(.version != null) | {version: .version, versionCodes: (.versionCodes // null)})]} end] | map(select(.package != null)) | group_by(.package) | map({package: .[0].package, vtargets: ([.[].targets[]] | if length == 0 then null else (group_by(.version) | map({version: .[0].version, versionCodes: ([.[].versionCodes | select(. != null)] | if length > 0 then add else null end)})) end)})' "$patchesJson")
   packages=($(jq -r ".[].package" <<< "$compatiblePackagesJson"))
   
   maxItems=100  # APKMirror rest api pnames parameters support max 100 items, if pnames contain more than 100 items rest response rest_too_many_items with 400 error code.
@@ -28,12 +27,14 @@ fetchAppsInfo() {
   declare -a appName versions
   for i in ${!exists_pname[@]}; do
     appName[i]="$(html2text <<< "${itemsName[i]}")"
-    versions[i]="$(jq -c ".[] | select(.package == \"${exists_pname[i]}\") | .versions" <<< "$compatiblePackagesJson")"
+    versions[i]="$(jq -c --arg pkg "${exists_pname[i]}" '[.[] | select(.package == $pkg) | .vtargets[]?]' <<< "$compatiblePackagesJson")"
+    versionCodes[i]="$(jq -c --arg pkg "${exists_pname[i]}" '[.[] | select(.package == $pkg) | .vtargets[]?.versionCodes | select(. != null)] | if length == 0 then null else . end' <<< "$compatiblePackagesJson")"
   done
   for i in ${!not_exists_pname[@]}; do
     exists_pname+=("${not_exists_pname[i]}")
     appName+=("${not_exists_pname[i]}")
-    versions+=("$(jq -c ".[] | select(.package == \"${not_exists_pname[i]}\") | .versions" <<< "$compatiblePackagesJson")")
+    versions+=("$(jq -c --arg pkg "${not_exists_pname[i]}" '[.[] | select(.package == $pkg) | .vtargets[]?.version | select(. != null)]' <<< "$compatiblePackagesJson")")
+    versionCodes+=("$(jq -c --arg pkg "${not_exists_pname[i]}" '[.[] | select(.package == $pkg) | .vtargets[]?.versionCodes | select(. != null)] | if length == 0 then null else add end' <<< "$compatiblePackagesJson")")
     appLink+=("null")
   done
 
@@ -42,8 +43,9 @@ fetchAppsInfo() {
     pname="${exists_pname[i]}"
     appName="${appName[i]}"
     versions="${versions[i]}"
+    versionCodes="${versionCodes[i]}"
     appLink="${appLink[i]}"
-    newApp=$(jq -n --arg pkg "$pname" --argjson ver "$versions" --arg name "$appName" --arg link "$appLink" '{package: $pkg, versions: $ver, name: $name, link: $link}')
+    newApp=$(jq -n --arg pkg "$pname" --argjson ver "$versions" --argjson vcode "$versionCodes" --arg name "$appName" --arg link "$appLink" '{package: $pkg, vtargets: (if ($ver | type) == "array" and ($ver | length) > 0 then [range(0; $ver | length) as $idx | ($ver[$idx]) as $v | {version: (if ($v | type) == "object" then $v.version else $v end), versionCodes: (if ($v | type) == "object" then ($v.versionCodes // null) elif ($vcode | type) == "array" then ($vcode[$idx] // null) elif ($vcode | type) == "object" then $vcode else null end)}] else null end), name: $name, link: (if ($link == "" or $link == "null") then null else $link end)}')
     appsJson=$(jq ". += [$newApp]" <<< "$appsJson")
   done
   echo "$appsJson" > $sourceDir/apps.json

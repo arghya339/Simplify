@@ -20,35 +20,16 @@ cf_chl_error() {
     [ -f /usr/share/applications/com.cloudflare.WarpTaskbar.desktop ] && warp-cli connect || xdg-open "https://pkg.cloudflareclient.com/" &>/dev/null
   fi
   case "$SearchEngine" in
-    DuckDuckGo)
-      searchQuery="https://duckduckgo.com/?ia=web&q=(site%3Auptodown.com+OR+site%3Aapkpure.com)+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName"
-      [ -n "$version" ] && searchQuery+="+v$version"
-      ;;
-    Brave)
-      searchQuery="https://search.brave.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName"
-      [ -n "$version" ] && searchQuery+="+$version"
-      ;;
-    Google)
-      searchQuery="https://www.google.com/search?q=%28uptodown.com+OR+apkpure.com%29+$appName"  # +-site%3Aapkmirror.com+-site%3Aplay.google.com
-      [ -n "$version" ] && searchQuery+="+$version"
-      ;;
-    Bing)
-      searchQuery="https://www.bing.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName"
-      [ -n "$version" ] && searchQuery+="+v$version"
-      ;;
-    Yahoo)
-      searchQuery="https://search.yahoo.com/search?p=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName"
-      [ -n "$version" ] && searchQuery+="+$version"
-      ;;
-    Ecosia)
-      searchQuery="https://www.ecosia.org/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName"
-      [ -n "$version" ] && searchQuery+="+$version"
-      ;;
-    Yandex)
-      searchQuery="https://yandex.com/search?text=(uptodown.com+OR+apkpure.com)+$appName"
-      [ -n "$version" ] && searchQuery+="+$version"
-      ;;
+    DuckDuckGo) searchQuery="https://duckduckgo.com/?ia=web&q=(site%3Auptodown.com+OR+site%3Aapkpure.com)+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
+    Brave) searchQuery="https://search.brave.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
+    Google) searchQuery="https://www.google.com/search?q=%28uptodown.com+OR+apkpure.com%29+$appName" ;;  # +-site%3Aapkmirror.com+-site%3Aplay.google.com
+    Bing) searchQuery="https://www.bing.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
+    Yahoo) searchQuery="https://search.yahoo.com/search?p=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
+    Ecosia) searchQuery="https://www.ecosia.org/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
+    Yandex) searchQuery="https://yandex.com/search?text=(uptodown.com+OR+apkpure.com)+$appName" ;;
   esac
+  [ -n "$version" ] && searchQuery+="+$version"
+  [ -n "$versionCode" ] && searchQuery+="+($versionCode)"
   if [ $isAndroid == true ]; then termux-open-url "$searchQuery"; elif [ $isMacOS == true ]; then open "$searchQuery"; else xdg-open "$searchQuery" &>/dev/null; fi
   echo; read -p "Press Enter to continue..."
 }
@@ -190,12 +171,14 @@ fetchVariant() {
     variantList=(); variantLinks=()
     for i in "${!variantsTableRow[@]}"; do
       IFS=$'\t' read -r version vcode type arch os dpi link <<< "${variantsTableRow[$i]}"
-      if [ -n "$cpuAbi" ]; then
-        if [ "$arch" == "$cpuAbi" ]; then
-          variantList+=("Version: $version ($vcode) | Type: $type | Arch: $arch | OS: $os | DPI: $dpi (Recommended)")
-        else
-          variantList+=("Version: $version ($vcode) | Type: $type | Arch: $arch | OS: $os | DPI: $dpi")
-        fi
+      foundSuggested=false
+      if [ -n "$versionCode" ]; then
+        [ "$vcode" == "$versionCode" ] && foundSuggested=true
+      elif [ -n "$cpuAbi" ]; then
+        [ "$arch" == "$cpuAbi" ] && foundSuggested=true
+      fi
+      if [ $foundSuggested == true ]; then
+        variantList+=("Version: $version ($vcode) | Type: $type | Arch: $arch | OS: $os | DPI: $dpi (Recommended)")
       else
         variantList+=("Version: $version ($vcode) | Type: $type | Arch: $arch | OS: $os | DPI: $dpi")
       fi
