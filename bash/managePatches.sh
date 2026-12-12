@@ -248,6 +248,8 @@ managePatches() {
     for ((i=0; i<${#patchNames[@]}; i++)); do
       patchName="${patchNames[i]}"
       state="${itemsStates["$patchName"]}"
+      defaultState="${defaultItemsStates["$patchName"]}"
+      [ "$state" -eq "$defaultState" ] && continue
       [ $state -eq 1 ] && { patchStatesB=true; excluded=false; } || { patchStatesB=false; excluded=true; }
       ([ "$patches" == "d4n3436/revanced-patches-android5" ] || [ "$patches" == "inotia00/revanced-patches-arsclib" ]) && { patchKey="excluded"; value="$excluded"; } || { patchKey="use"; value="$patchStatesB"; }
       isUniversal=$(jq -r --arg pn "$patchName" '.[] | select(.name == $pn) | if .compatiblePackages == null then "true" else "false" end' $sourceDir/patches-$patchesVersion.json)
