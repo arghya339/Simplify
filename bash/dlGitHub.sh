@@ -2,28 +2,6 @@
 
 # Copyright (C) 2026, Arghyadeep Mondal <github.com/arghya339>
 
-dl() {
-  dlUtility=${1:-curl}
-  dlUrl=$2
-  assetsPath=$3
-  fileName=$(basename $assetsPath 2>/dev/null)
-  
-  echo -e "$running Downloading ${Red}$fileName${Reset} from ${Blue}$dlUrl${Reset}"
-  while true; do
-    if [ "$dlUtility" == "curl" ]; then
-      curl -L -C - --progress-bar -o "$assetsPath" "$dlUrl"
-      dlExitStatus=$?
-    elif [ "$dlUtility" == "aria2" ]; then
-      ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -o "$fileName" -d "$(dirname "$assetsPath")" "$dlUrl")
-      [ $isMacOS == true ] && ariaCmd+=("--ca-certificate=\"/etc/ssl/cert.pem\"")
-      eval "${ariaCmd[*]}"
-      dlExitStatus=$?
-      echo
-    fi
-    [ $dlExitStatus -eq 0 ] && break || { echo -e "$bad ${Red}Download failed! retrying in 5 seconds..${Reset}"; sleep 5; }
-  done
-}
-
 dlgh() {
   repositorySlug=$1
   preReleases=$2

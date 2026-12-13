@@ -630,12 +630,13 @@ configure() {
                         Yes)
                           pkgUninstall "aria2"
                           ([ $isAndroid == true ] || [ $isMacOS == true ] || [ $isFedora == true ] || [ $isAlpine == true ]) && pkgUninstall "jq"
-                          pkgUninstall "html2text"
+                          [ $isFedora == true ] && { echo -e "$running Uninstalling html2text package.."; sudo rm -f /usr/local/bin/html2text; } || pkgUninstall "html2text"
                           pkgUninstall "pv"
                           ([ $isAndroid == true ] || [ $isAlpine == true ]) && pkgUninstall "pup"
                           [ $isMacOS == true ] && { rm -f /usr/local/bin/pup; pkgUninstall "go"; }
                           ([ $isBazzite == true ] || [ $isFedora == true ] || [ $isDebian == true ] || [ $isArchLinux == true ] || [ $isOpenSUSE == true ]) && sudo rm -f "/usr/local/bin/pup"
                           [ $isAndroid == true ] && { pkgUninstall "openjdk-$jdk"; pkgUninstall "bsdtar"; } || pkgUninstall "$jdk"
+                          [ $isFedora == true ] && { echo -e "$running Uninstalling jdk-21 package.."; sudo dnf remove jdk-21 -y &>/dev/null; }
                           [ $isBazzite == true ] && pkgUninstall "libarchive"
                           [ $isAlpine == true ] && { pkgUninstall "libarchive-tools"; pkgUninstall "gcompat"; pkgUninstall "util-linux"; }
                           [ $isBazzite == false ] && pkgUninstall "glow"

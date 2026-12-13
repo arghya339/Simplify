@@ -71,12 +71,44 @@ dependencies() {
   pkgInstall "curl"
   pkgInstall "aria2"
   pkgInstall "jq"
-  pkgInstall "html2text"
+  
+  if ! html2text -version &>/dev/null; then
+    mkdir -p $HOME/Documents/GitLab; 
+    pkgInstall "git"
+    echo -e "$running Cloning html2text into $HOME/Documents/GitLab/html2text.."; (cd ~/Documents/GitLab; git clone --depth 1 https://gitlab.com/grobian/html2text.git &>/dev/null)
+    echo -e "$running Installing make, gcc, gcc-c++ and bison package.."; sudo dnf install make gcc gcc-c++ bison -y &>/dev/null
+    echo -e "$running Running configure script.."; (cd ~/Documents/GitLab/html2text; ./configure --prefix=/usr/local --disable-maintainer-mode &>/dev/null)
+    echo -e "$running Build html2text from source.."; make -C ~/Documents/GitLab/html2text &>/dev/null
+    sudo cp ~/Documents/GitLab/html2text/html2text /usr/local/bin/html2text
+    [ -x "/usr/local/bin/html2text" ] || sudo chmod +x /usr/local/bin/html2text
+    html2text -version | head -1 | awk '{print $5}' && rm -rf ~/Documents/GitLab/html2text
+  fi
+
   pkgInstall "bsdtar"
   pkgInstall "pv"
   pkgInstall "glow"
-  pkgInstall "$jdk"
-  sudo alternatives --set java /usr/lib/jvm/$jdk/bin/java
+  
+  if ! pup --version >/dev/null 2>&1; then
+    curl -L --progress-bar -C - -o "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip" "https://github.com/ericchiang/pup/releases/download/v0.4.0/pup_v0.4.0_linux_amd64.zip"
+    pv "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip" | sudo bsdtar -xf - -C "/usr/local/bin"
+    [ -x "/usr/local/bin/pup" ] || sudo chmod +x /usr/local/bin/pup
+    rm -f "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip"
+  fi
+
+  #pkgInstall "$jdk"
+  #sudo alternatives --set java /usr/lib/jvm/$jdk/bin/java
+  localJavaVersion=$(java --version | head -1 | awk '{print $2}' 2>/dev/null)
+  latestJava21DlPageUrl=$(curl -sL "https://www.oracle.com/java/technologies/downloads/archive" | pup 'a[href*="jdk21"] attr{href}' | head -2 | tail -1 | awk '{print "https://www.oracle.com" $0}')
+  [ "$(uname -m)" == "x86_64" ] && endswith="_linux-x64_bin.rpm" || endswith="_linux-aarch64_bin.rpm"
+  dlUrl=$(curl -sL "$latestJava21DlPageUrl" | pup 'a[href$="'"$endswith"'"] attr{href}' | head -1)
+  fileName=$(basename "$dlUrl" 2>/dev/null)
+  remoteJavaVersion=$(awk -F'[-_]' '{print $2}' <<< "$fileName")
+  if [ "$localJavaVersion" != "$remoteJavaVersion" ]; then
+    filePath="$Download/$fileName"
+    dl aria2 $dlUrl $filePath
+    echo -e "$running Installing jdk-21 package.."; { sudo dnf install $filePath -y &>/dev/null && rm -f $filePath; }
+  fi
+
   pkgInstall "android-tools"  # (adb, fastboot)
   
   if [ ! -f "$HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager" ]; then
@@ -90,13 +122,6 @@ dependencies() {
     yes | ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager --licenses
     ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager $($HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager --list | grep "^  build-tools;" | awk '{print $1}' | tail -1)
     grep -qxF 'export PATH="$HOME/Android/Sdk/build-tools/$(ls $HOME/Android/Sdk/build-tools | sort -V | tail -1):$PATH"' ~/.android-env || echo 'export PATH="$HOME/Android/Sdk/build-tools/$(ls $HOME/Android/Sdk/build-tools | sort -V | tail -1):$PATH"' >> ~/.android-env && source ~/.android-env
-  fi
-
-  if ! pup --version >/dev/null 2>&1; then
-    curl -L --progress-bar -C - -o "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip" "https://github.com/ericchiang/pup/releases/download/v0.4.0/pup_v0.4.0_linux_amd64.zip"
-    pv "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip" | sudo bsdtar -xf - -C "/usr/local/bin"
-    [ -x "/usr/local/bin/pup" ] || sudo chmod +x /usr/local/bin/pup
-    rm -f "$HOME/Downloads/pup_v0.4.0_linux_amd64.zip"
   fi
 }
 [ $AutoUpdatesDependencies == true ] && { checkInternet && dependencies; }
