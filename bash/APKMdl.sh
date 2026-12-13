@@ -4,7 +4,7 @@
 
 fetchReleaseURL() {
   unset versionLink
-  RESPONSE_JSON=$(curl -sS --doh-url "$cloudflareDOH" $APKM_REST_API_URL -A "$USER_AGENT" -H 'Accept: application/json' -H 'Content-Type: application/json' -H "Authorization: Basic $AUTH_TOKEN" -d "{\"pnames\":[\"$package\"]}")
+  RESPONSE_JSON=$(curl -sS ${dohArg[@]} $APKM_REST_API_URL -A "$USER_AGENT" -H 'Accept: application/json' -H 'Content-Type: application/json' -H "Authorization: Basic $AUTH_TOKEN" -d "{\"pnames\":[\"$package\"]}")
   versionLink="https://www.apkmirror.com$(jq -r ".data[] | select(.pname == \"$package\") | .release.link" <<< "$RESPONSE_JSON")"
   fetchVariant
 }
@@ -35,7 +35,7 @@ cf_chl_error() {
 }
 
 breadcrumbsMenu() {
-  appPageHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$link")
+  appPageHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$link")
   if ! grep -q "_cf_chl_" <<< "$appPageHtml"; then
     hasBreadcrumbsMenu=$(pup '.breadcrumbs-menu json{}' <<< "$appPageHtml" | jq 'length > 0')
     if [ "$hasBreadcrumbsMenu" == "true" ]; then
@@ -54,7 +54,7 @@ breadcrumbsMenu() {
       [ -z "$breadcrumbsMenuAppLink" ] && { breadcrumbsMenuAppLink=$(jq -r ".[0].link" <<< "$breadcrumbsMenuJson"); breadcrumbsMenuAppName=$(jq -r ".[0].name" <<< "$breadcrumbsMenuJson"); }
       [ -n "$breadcrumbsMenuAppLink" ] && { link="$breadcrumbsMenuAppLink"; appName="$breadcrumbsMenuAppName"; }
       echo -e "appLink: ${Blue}$link${Reset}"
-      appPageHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$link")
+      appPageHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$link")
       grep -q "_cf_chl_" <<< "$appPageHtml" && { cf_chl_error && return 1; } || return 0
     else
       echo "hasBreadcrumbsMenu: $hasBreadcrumbsMenu"
@@ -73,13 +73,13 @@ scrapeVersionsList() {
   if breadcrumbsMenu; then
     latestUploadsUrl="https://www.apkmirror.com$(pup '#primary a:contains("See more uploads...") attr{href}' <<< "$appPageHtml")"
     latestUploadsQueryString=$(basename "$latestUploadsUrl" 2>/dev/null)
-    latestUploadsHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$latestUploadsUrl")
+    latestUploadsHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$latestUploadsUrl")
     if ! grep -q "_cf_chl_" <<< "$latestUploadsHtml"; then
       lastPage=$(pup 'a.last[aria-label="Last Page"] attr{href}' <<< "$latestUploadsHtml" | grep -oE '[0-9]+' | head -1)
       while true; do
         [ $page -eq 1 ] && echo -e "$info Latest $appName Uploads" || echo -e "$info Latest $appName Uploads - Page $page"
         latestUploadsUrl="https://www.apkmirror.com/uploads/page/$page/$latestUploadsQueryString"
-        latestUploadsHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$latestUploadsUrl")
+        latestUploadsHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$latestUploadsUrl")
         grep -q "_cf_chl_" <<< "$latestUploadsHtml" && cf_chl_error && break
         latestUploadsJson=$(pup 'a.fontBlack json{}' <<< "$latestUploadsHtml" | jq '.[0:30] | map({title: .text, link: ("https://www.apkmirror.com" + .href)})')
         mapfile -t availableVersions < <(jq -r '.[] | .title' <<< "$latestUploadsJson" | grep -o '[0-9].*')
@@ -127,7 +127,7 @@ fetchVersionURL() {
     while true; do
       [ $page -eq 1 ] && echo -e "$info Latest $appName Uploads" || echo -e "$info Latest $appName Uploads - Page $page"
       latestUploadsUrl="https://www.apkmirror.com/uploads/page/$page/$latestUploadsQueryString"
-      latestUploadsHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$latestUploadsUrl")
+      latestUploadsHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$latestUploadsUrl")
       grep -q "_cf_chl_" <<< "$latestUploadsHtml" && cf_chl_error && break
       pup 'span.infoSlide-name:contains("Version:") + span.infoSlide-value text{}' <<< $latestUploadsHtml
       latestUploadsJson=$(pup 'a.fontBlack json{}' <<< "$latestUploadsHtml" | jq -c '[.[] | select(.text != null) | {title: .text, link: ("https://www.apkmirror.com" + .href)}]')
@@ -147,7 +147,7 @@ fetchVersionURL() {
 fetchVariant() {
   unset variantLink
   echo -e "$running Fetching variant list from APKMirror.."
-  variantHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" "$versionLink")
+  variantHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$versionLink")
   if ! grep -q "_cf_chl_" <<< "$variantHtml"; then
     variantJson=$(pup 'div.table-row json{}' <<< "$variantHtml")
     mapfile -t variantsTableRow < <(jq -r '.[] | select((.children | type) == "array" and (.children | length) == 4)
@@ -258,7 +258,7 @@ downloadApp() {
       curl -L -C - --progress-bar -o "$filePath" "$dlLink"
       dlExitStatus=$?
     elif [ "$dlUtility" == "aria2" ]; then
-      ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -d "$(dirname "$filePath" 2>/dev/null)" -o "$fileName" -U "User-Agent: $USER_AGENT" --header="Referer: $variantLink" --async-dns=true --async-dns-server=$cloudflareIP "$dlLink")
+      ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -d "$(dirname "$filePath" 2>/dev/null)" -o "$fileName" -U "User-Agent: $USER_AGENT" --header="Referer: $variantLink" ${ipArg[@]} "$dlLink")
       [ $isMacOS == true ] && ariaCmd+=(--ca-certificate="/etc/ssl/cert.pem")
       "${ariaCmd[@]}"
       dlExitStatus=$?
@@ -284,7 +284,7 @@ downloadApp() {
 fetchDownloadURL() {
   unset dlLink
   echo -e "$running Scraping Download Button Link.."
-  downloadPageHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" -H "Referer: https://www.apkmirror.com/" "$variantLink")
+  downloadPageHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" -H "Referer: https://www.apkmirror.com/" "$variantLink")
   if ! grep -q "_cf_chl_" <<< "$downloadPageHtml"; then
     or=$(pup -p --charset utf-8 'a.downloadButton text{}, p:contains("- or -") text{}' <<< "$downloadPageHtml")
     downloadPageJson=$(pup 'a.downloadButton json{}' <<< "$downloadPageHtml" | jq '
@@ -328,7 +328,7 @@ fetchDownloadURL() {
     fi
     if [ -n "$downloadButtonLink" ]; then
       echo -e "$running Scraping Download Link.."
-      downloadButtonHtml=$(curl -sL --doh-url "$cloudflareDOH" -A "$USER_AGENT" -H "Referer: $variantLink" "$downloadButtonLink")  # Referer required
+      downloadButtonHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" -H "Referer: $variantLink" "$downloadButtonLink")  # Referer required
       if ! grep -q "_cf_chl_" <<< "$downloadButtonHtml"; then
         downloadLink=$(pup -p --charset UTF-8 'a:contains("here") attr{href}' <<< "$downloadButtonHtml" | head -1 2>/dev/null)
           # https://www.apkmirror.com/wp-content/themes/APKMirror/download.php?id=XXXXXXX&key=XxX 
@@ -336,7 +336,7 @@ fetchDownloadURL() {
           # https://github.com/illogical-robot/apkmirror-public/issues
         if [ -n "$downloadLink" ]; then
           ! grep -q "https://www.apkmirror.com" <<< "$downloadLink" && downloadLink="https://www.apkmirror.com$downloadLink"
-          HEAD=$(curl -sL -I --doh-url "$cloudflareDOH" -A "$USER_AGENT" -H "Referer: $variantLink" "$downloadLink")
+          HEAD=$(curl -sL -I ${dohArg[@]} -A "$USER_AGENT" -H "Referer: $variantLink" "$downloadLink")
           if ! grep -q "cf-mitigated: challenge" <<< "$HEAD"; then
             dlLink=$(grep -i "location:" <<< "$HEAD" | head -1 | sed 's/location: //i' | tr -d '\r')
             echo -e "$good Found download Link: ${Blue}$downloadLink${Reset}"

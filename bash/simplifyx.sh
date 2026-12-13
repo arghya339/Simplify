@@ -54,8 +54,6 @@ elif [[ -f "/etc/os-release" ]]; then
 fi
 
 read rows cols < <(stty size)
-cloudflareDOH="https://cloudflare-dns.com/dns-query"
-cloudflareIP="1.1.1.1,1.0.0.1"
 APKM_REST_API_URL="https://www.apkmirror.com/wp-json/apkm/v1/app_exists/"
 AUTH_TOKEN="YXBpLXRvb2xib3gtZm9yLWdvb2dsZS1wbGF5OkNiVVcgQVVMZyBNRVJXIHU4M3IgS0s0SCBEbmJL"
 [ $isAndroid == true ] && Download="/sdcard/Download" || Download="$HOME/Downloads"

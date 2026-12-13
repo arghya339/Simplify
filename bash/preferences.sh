@@ -9,6 +9,8 @@ isContinueOnError=false
 
 isPrintArt=true
 
+isDns="Cloudflare"
+
 isAutoUpdatesScript=true
 isAutoUpdatesDependencies=true
 
@@ -34,8 +36,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt AutoUpdatesScript AutoUpdatesDependencies EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdatesTermux); all_value+=("$isAutoUpdatesTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -68,6 +70,24 @@ reloadConfig() {
   jdk=$(jq -r '.jdk' "$simplifyNextJson" 2>/dev/null)
   jq -e '.JvmHeapSize != null' "$simplifyNextJson" &>/dev/null && JvmHeapSize=$(jq -r '.JvmHeapSize' "$simplifyNextJson" 2>/dev/null) || JvmHeapSize=
 }; reloadConfig
+
+loadDns() {
+  DNS="$(jq -r '.DNS' "$simplifyNextJson" 2>/dev/null)"
+  case "$DNS" in
+    System) selected_dns_idx=0; DoH=""; IP="" ;;
+    Cloudflare) selected_dns_idx=1; DoH="https://cloudflare-dns.com/dns-query"; IP="1.1.1.1,1.0.0.1" ;;
+    Google) selected_dns_idx=2; DoH="https://dns.google/dns-query"; IP="8.8.8.8,8.8.4.4" ;;
+    OpenDNS) selected_dns_idx=3; DoH="https://dns.opendns.com/dns-query"; IP="208.67.222.222,208.67.220.220" ;;
+    AdGuard) selected_dns_idx=4; DoH="https://dns.adguard-dns.com/dns-query"; IP="94.140.14.14,94.140.15.15" ;;
+    NextDNS) selected_dns_idx=5; DoH="https://dns.nextdns.io"; IP="45.90.28.0,45.90.30.0" ;;
+    CleanBrowsing) selected_dns_idx=6; DoH="https://doh.cleanbrowsing.org/doh/security-filter/"; IP="185.228.168.9,185.228.169.9" ;;
+    Quad9) selected_dns_idx=7; DoH="https://dns.quad9.net/dns-query"; IP="9.9.9.9,149.112.112.112" ;;
+    ControlD) selected_dns_idx=8; DoH="https://freedns.controld.com/p0"; IP="76.76.2.0,76.76.10.0" ;;
+    *) selected_dns_idx=9; DoH="$(jq -r '.DoH' "$simplifyNextJson" 2>/dev/null)"; IP="$(jq -r '.IP' "$simplifyNextJson" 2>/dev/null)" ;;
+  esac
+  [ -n "$DoH" ] && dohArg=("--doh-url" "$DoH") || dohArg=()
+  [ -n "$IP" ] && ipArg=("--async-dns=true" "--async-dns-server=$IP") || ipArg=()
+}; loadDns
 
 if gh auth status >/dev/null 2>&1; then
   ghToken="$(gh auth token)"
@@ -765,14 +785,43 @@ configure() {
         done
         ;;
       Advanced)
-        advancedOptions=("Manage GitHub PAT" "Installation Options" "Show Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale ContinueOnError "Change Java Version" "Java Memory Limits")
-        advancedDescriptions=("increases gh api rate limit" "Install APKs on-device with advanced options" "Enable or disable universal patches across all applications" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Continue patching even if a patch fails" "" "")
+        advancedOptions=(DNS "Manage GitHub PAT" "Installation Options" "Show Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale ContinueOnError "Change Java Version" "Java Memory Limits")
+        advancedDescriptions=("Configure web address resolver" "increases gh api rate limit" "Install APKs on-device with advanced options" "Enable or disable universal patches across all applications" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Continue patching even if a patch fails" "" "")
         selected_advanced_opt=0
         while true; do
           reloadConfig
           menu advancedOptions bButtons advancedDescriptions "" "$selected_advanced_opt" && selected_advanced_opt=$selected || break
           advancedOption="${advancedOptions[selected_advanced_opt]}"
           case "$advancedOption" in
+            DNS)
+              dnsProviders=(System Cloudflare Google OpenDNS AdGuard NextDNS CleanBrowsing Quad9 ControlD)
+              dnsDesc=("Internet Service Provider's DNS" "Cloudflare Public DNS" "Google Public DNS" "OpenDNS Standard" "AdGuard DNS Default" "NextDNS Standard" "CleanBrowsing Security Filter" "Quad9 Default" "ControlD Unfiltered")
+              [ $selected_dns_idx -eq 9 ] && { dnsProviders+=($DNS); dnsDesc+=($DoH); }
+              dnsProviders+=(Custom)
+              dnsDesc+=("User Defined")
+              if menu dnsProviders bButtons dnsDesc "" "$selected_dns_idx"; then
+                selected_dns="${dnsProviders[selected]}"
+                if [ "$selected_dns" == "Custom" ]; then
+                  read -r -p "Primary IPv4 addresses: " -i "8.8.8.8" -e stAdd
+                  read -r -p "Secondary IPv4 addresses: " -i "8.8.4.4" -e ndAdd
+                  read -r -p "DoH Endpoints: " -i "https://dns.google/dns-query" -e doh
+                  host="${doh#*://}"; host="${host%%/*}"; prefix="${host%%[.-]*}"; rest="${host#*.}"; second="${rest%%.*}"
+                  if [[ "$host" =~ (^|\.)(dns|doh)\.([^.]+) ]]; then provider="${BASH_REMATCH[3]}"; elif [[ "$rest" == *.* && "$second" =~ (dns|doh) ]]; then provider="$second"; elif [[ ! "$prefix" =~ (dns|doh) ]]; then provider="$prefix"; else provider="$second"; fi
+                  [[ "$provider" =~ ^(.+)-(dns|doh)$ ]] && provider="${BASH_REMATCH[1]}"
+                  read -r -p "Provider: " -i "$provider" -e dnsProvider
+                  [ -z "$dnsProvider" ] && dnsProvider="$provider"
+                  if [ -n "$stAdd" ] && [ -n "$ndAdd" ] && [ -n "$doh" ]; then
+                    IP="${stAdd},${ndAdd}"
+                    config "IP" "$IP"; config "DoH" "$doh"
+                    config "DNS" "$dnsProvider"
+                  fi
+                else
+                  config "DNS" "$selected_dns"
+                  config "IP" ""; config "DoH" ""
+                fi
+                loadDns
+              fi
+              ;;
             "Manage GitHub PAT") checkInternet && ghAuth ;;
             RipLib)
               confirmPrompt "RipLib" "tfButtons" "$RipLib" && RipLib=true || RipLib=false

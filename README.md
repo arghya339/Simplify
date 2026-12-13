@@ -50,6 +50,7 @@
 * **🌐 Hybrid Mode:** Works without internet connection when offline, seamlessly transitions to online features when connected.
 * **📁 File Selector:** Built-in feature rich file browser and section interface.
 * **🤝 APKMirror Integration:** Download stock APKs directly from APKMirror.
+* **📍 Configure DNS Provider:** Set up a custom DNS resolver (e.g., Cloudflare, Google, OpenDNS, AdGuard, NextDNS, CleanBrowsing, Quad9, and ControlD) to bypass ISP restrictions when fetching APKs from APKMirror.
 * **🔍 Custom Search Engines:** Search for app versions using your preferred search provider (DuckDuckGo, Brave, Google, Bing, Yahoo, Ecosia or
   Yandex).
 * **📱 Installed App Picker:** Export third-party or system installed apps from your phone.
