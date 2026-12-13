@@ -51,8 +51,7 @@
 * **📁 File Selector:** Built-in feature rich file browser and section interface.
 * **🤝 APKMirror Integration:** Download stock APKs directly from APKMirror.
 * **📍 Configure DNS Provider:** Set up a custom DNS resolver (e.g., Cloudflare, Google, OpenDNS, AdGuard, NextDNS, CleanBrowsing, Quad9, and ControlD) to bypass ISP restrictions when fetching APKs from APKMirror.
-* **🔍 Custom Search Engines:** Search for app versions using your preferred search provider (DuckDuckGo, Brave, Google, Bing, Yahoo, Ecosia or
-  Yandex).
+* **🔍 Custom Search Engines:** Search for app versions using your preferred search provider (DuckDuckGo, Brave, Google, Bing, Yahoo, Ecosia, Yandex, Startpage, Kagi, Qwant, Naver or Baidu).
 * **📱 Installed App Picker:** Export third-party or system installed apps from your phone.
 * **🧩 Split APK Support:** Automatically converts .apks, .apkm, and .xapk split-file formats into standalone .apk files during patching.
 * **⚡ Aria2 Integration:** Faster, resumable downloads.

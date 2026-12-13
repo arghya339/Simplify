@@ -60,7 +60,7 @@ reloadConfig() {
   AutoUpdatesDependencies="$(jq -r '.AutoUpdatesDependencies' "$simplifyNextJson" 2>/dev/null)"
 
   EnableOptionalFeatures=$(jq -r '.EnableOptionalFeatures' "$simplifyNextJson" 2>/dev/null)
-  SearchEngine=$(jq -r '.SearchEngine' "$simplifyNextJson" 2>/dev/null)
+  
   ShowUniversalPatches="$(jq -r '.ShowUniversalPatches' "$simplifyNextJson" 2>/dev/null)"
 
   rmStockApk="$(jq -r '.rmStockApk' "$simplifyNextJson" 2>/dev/null)"
@@ -70,6 +70,25 @@ reloadConfig() {
   jdk=$(jq -r '.jdk' "$simplifyNextJson" 2>/dev/null)
   jq -e '.JvmHeapSize != null' "$simplifyNextJson" &>/dev/null && JvmHeapSize=$(jq -r '.JvmHeapSize' "$simplifyNextJson" 2>/dev/null) || JvmHeapSize=
 }; reloadConfig
+
+loadSearchEngine() {
+  SearchEngine=$(jq -r '.SearchEngine' "$simplifyNextJson" 2>/dev/null)
+  case "$SearchEngine" in
+    DuckDuckGo) selected_se_idx=0; SearchURL="https://duckduckgo.com/?ia=web&q=(site%3Auptodown.com+OR+site%3Aapkpure.com)+-site%3Aapkmirror.com+-site%3Aplay.google.com+" ;;
+    Brave) selected_se_idx=1; SearchURL="https://search.brave.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+" ;;
+    Google) selected_se_idx=2; SearchURL="https://www.google.com/search?q=%28uptodown.com+OR+apkpure.com%29+" ;;  # +-site%3Aapkmirror.com+-site%3Aplay.google.com
+    Bing) selected_se_idx=3; SearchURL="https://www.bing.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+" ;;
+    Yahoo) selected_se_idx=4; SearchURL="https://search.yahoo.com/search?p=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+" ;;
+    Ecosia) selected_se_idx=5; SearchURL="https://www.ecosia.org/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+" ;;
+    Yandex) selected_se_idx=6; SearchURL="https://yandex.com/search?text=(uptodown.com+OR+apkpure.com)+" ;;
+    Startpage) selected_se_idx=7; SearchURL="https://www.startpage.com/sp/search?query=" ;;
+    Kagi) selected_se_idx=8; SearchURL="https://kagi.com/search?q=" ;;
+    Qwant) selected_se_idx=9; SearchURL="https://www.qwant.com/?q=" ;;
+    Naver) selected_se_idx=10; SearchURL="https://search.naver.com/search.naver?query=" ;;
+    Baidu) selected_se_idx=11; SearchURL="https://www.baidu.com/s?wd=" ;;
+    *) selected_se_idx=12; SearchURL="$(jq -r '.SearchURL' "$simplifyNextJson" 2>/dev/null)" ;;
+  esac
+}; loadSearchEngine
 
 loadDns() {
   DNS="$(jq -r '.DNS' "$simplifyNextJson" 2>/dev/null)"
@@ -88,6 +107,8 @@ loadDns() {
   [ -n "$DoH" ] && dohArg=("--doh-url" "$DoH") || dohArg=()
   [ -n "$IP" ] && ipArg=("--async-dns=true" "--async-dns-server=$IP") || ipArg=()
 }; loadDns
+
+openUrl() { if [ $isAndroid == true ]; then termux-open-url "$1"; elif [ $isMacOS == true ]; then open "$1"; else xdg-open "$1" &>/dev/null; fi; }
 
 if gh auth status >/dev/null 2>&1; then
   ghToken="$(gh auth token)"
@@ -630,8 +651,7 @@ configure() {
                       printf '\033[2J\033[3J\033[H'
                       echo -e "$good ${Yellow}simplifyNext has been uninstalled successfully :(${Reset}"
                       echo -e "💔 ${Yellow}We're sorry to see you go. Feel free to reinstall anytime!${Reset}"
-                      simplifyNextURL="https://github.com/arghya339/Simplify/tree/next"
-                      if [ $isAndroid == true ]; then termux-open-url "$simplifyNextURL"; elif [ $isMacOS == true ]; then open "$simplifyNextURL"; else xdg-open "$simplifyNextURL" &>/dev/null; fi
+                      openUrl "https://github.com/arghya339/Simplify/tree/next"
                       [ $isAlpine == true ] && apkDel "xdg-utils" &>/dev/null
                       exit 0
                     ;;
@@ -859,20 +879,22 @@ configure() {
               fi
               ;;
             "Search engine")
-              case "$SearchEngine" in
-                DuckDuckGo) selected_option=0 ;;
-                Brave) selected_option=1 ;;
-                Google) selected_option=2 ;;
-                Bing) selected_option=3 ;;
-                Yahoo) selected_option=4 ;;
-                Ecosia) selected_option=5 ;;
-                Yandex) selected_option=6 ;;
-              esac
-              searchEngines=(DuckDuckGo Brave Google Bing Yahoo Ecosia Yandex)
-              domainNames=("duckduckgo.com" "search.brave.com" "google.com" "bing.com" "search.yahoo.com" "ecosia.org" "yandex.com")
-              if menu searchEngines bButtons domainNames "" "$selected_option"; then
-                SearchEngine="${searchEngines[selected]}"
-                config "SearchEngine" "$SearchEngine"   
+              searchEngines=(DuckDuckGo Brave Google Bing Yahoo Ecosia Yandex Startpage Kagi Qwant Naver Baidu)
+              domainNames=("duckduckgo.com" "search.brave.com" "google.com" "bing.com" "search.yahoo.com" "ecosia.org" "yandex.com" "startpage.com" "kagi.com" "qwant.com" "search.naver.com" "baidu.com")
+              [ $selected_se_idx -eq 12 ] && { searchEngines+=($SearchEngine); domainNames+=($SearchURL); }
+              searchEngines+=(Custom); domainNames+=("User Defined")
+              if menu searchEngines bButtons domainNames "" "$selected_se_idx"; then
+                selected_se="${searchEngines[selected]}"
+                if [ "$selected_se" == "Custom" ]; then
+                  read -r -p "Search URL: " -i "https://www.google.com/search?q=" -e searchURL
+                  read -r -p "Search Engine: " -i "Google" -e searchEngine
+                  if [ -n $SearchURL ] && [ -n $searchEngine ]; then
+                    config "SearchURL" "$searchURL"; config "SearchEngine" "$searchEngine"
+                  fi
+                else
+                  config "SearchEngine" "$selected_se"; config "SearchURL" ""
+                fi
+                loadSearchEngine
               fi
               ;;
             "Java Memory Limits")
@@ -1055,18 +1077,9 @@ configure() {
               [ -n "$serial" ] && echo "Serial         : $serial"
               echo; read -p "Press Enter to continue..."; printf '\033[?25h'
               ;;
-            GitHub)
-              GitHubURL="https://github.com/arghya339/Simplify/tree/next"
-              if [ $isAndroid == true ]; then termux-open-url "$GitHubURL"; elif [ $isMacOS == true ]; then open "$GitHubURL"; else xdg-open "$GitHubURL" &>/dev/null; fi
-              ;;
-            Donate)
-              DonateURL="https://www.paypal.com/paypalme/arghyadeep339"
-              if [ $isAndroid == true ]; then termux-open-url "$DonateURL"; elif [ $isMacOS == true ]; then open "$DonateURL"; else xdg-open "$DonateURL" &>/dev/null; fi
-              ;;
-            YouTube)
-              YouTubeURL="https://www.youtube.com/@mrpalash360?sub_confirmation=1"
-              if [ $isAndroid == true ]; then termux-open-url "$YouTubeURL"; elif [ $isMacOS == true ]; then open "$YouTubeURL"; else xdg-open "$YouTubeURL" &>/dev/null; fi
-              ;;
+            GitHub) openUrl "https://github.com/arghya339/Simplify/tree/next" ;;
+            Donate) openUrl "https://www.paypal.com/paypalme/arghyadeep339" ;;
+            YouTube) openUrl "https://www.youtube.com/@mrpalash360?sub_confirmation=1" ;;
           esac
         done
         ;;

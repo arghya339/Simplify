@@ -372,9 +372,8 @@ EOF
               fi
               ;;
             "Source Code")
-              curl -fsL "https://github.com/$patches" &>/dev/null
-              [ $? -eq 0 ] && sourceURL="https://github.com/$patches" || sourceURL="https://gitlab.com/$patches"
-              if [ $isAndroid == true ]; then termux-open-url "$sourceURL"; elif [ $isMacOS == true ]; then open "$sourceURL"; else xdg-open "$sourceURL" &>/dev/null; fi
+              curl -fsL "https://github.com/$patches" &>/dev/null && sourceURL="https://github.com/$patches" || sourceURL="https://gitlab.com/$patches"
+              openUrl "$sourceURL"
               ;;
             "Delete Source")
               pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to delete “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel

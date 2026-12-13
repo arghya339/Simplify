@@ -4,8 +4,7 @@
 
 ghPAT() {
   echo -e "${running} Creating Personal Access Token.."
-  url="https://github.com/settings/tokens/new?scopes=public_repo,read:packages&description=simplifyNext" # Create a PAT with scope `public_repo`
-  if [ $isAndroid == true ]; then termux-open-url "$url"; elif [ $isMacOS == true ]; then open "$url"; else xdg-open "$url" &>/dev/null; fi
+  openUrl "https://github.com/settings/tokens/new?scopes=public_repo,read:packages&description=simplifyNext" # Create a PAT with scope `public_repo`
 
   echo -n "PAT: "
   while IFS= read -rsn 1 char; do
@@ -66,11 +65,11 @@ ghAuth() {
         Yes)
           if gh auth status >/dev/null 2>&1; then
             gh auth logout
-            if [ $isAndroid == true ]; then termux-open-url "https://github.com/settings/applications"; elif [ $isMacOS == true ]; then open "https://github.com/settings/applications"; else xdg-open "https://github.com/settings/applications" &>/dev/null; fi
+            openUrl "https://github.com/settings/applications"
           elif jq -e '.PAT' "$simplifyNextJson" >/dev/null 2>&1; then
             jq 'del(.USER)' "$simplifyNextJson" > temp.json && mv temp.json "$simplifyNextJson"
             jq 'del(.PAT)' "$simplifyNextJson" > temp.json && mv temp.json "$simplifyNextJson"
-            if [ $isAndroid == true ]; then termux-open-url "https://github.com/settings/tokens"; elif [ $isMacOS == true ]; then open "https://github.com/settings/tokens"; else xdg-open "https://github.com/settings/tokens" &>/dev/null; fi
+            openUrl "https://github.com/settings/tokens"
           fi
           echo -e "$good ${Green}Successfully deleted your GitHub token!${Reset}"
           ;;

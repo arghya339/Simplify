@@ -12,25 +12,17 @@ fetchReleaseURL() {
 cf_chl_error() {
   echo -e "$bad ${Red}Cloudflare security challenge detected!${Reset}\n$notice ${Yellow}This webpage is protected by Cloudflare's anti-bot system.${Reset}\n ${Blue}Solutions${Reset}:\n   ${Blue}1${Reset}. ${Yellow}Please try again after some time.${Reset}\n   ${Blue}2${Reset}. ${Yellow}Disable your VPN if you are connected to one.${Reset}\n   ${Blue}3${Reset}. ${Yellow}Connect to a Cloudflare WARP proxy and try again.${Reset}"
   if [ $isAndroid == true ]; then
-    am start -n com.cloudflare.onedotonedotonedotone/com.cloudflare.app.presentation.main.SplashActivity &> /dev/null || termux-open-url "https://play.google.com/store/apps/details?id=com.cloudflare.onedotonedotonedotone"
+    am start -n com.cloudflare.onedotonedotonedotone/com.cloudflare.app.presentation.main.SplashActivity &> /dev/null || openUrl "https://play.google.com/store/apps/details?id=com.cloudflare.onedotonedotonedotone"
   elif [ $isMacOS == true ]; then
     [ -d "/Applications/Cloudflare WARP.app" ] && open -a "Cloudflare WARP" || { pkgInstall "cloudflare-warp"; open -a "Cloudflare WARP"; }
   else
     #gtk-launch $(xdg-settings get default-web-browser) &>/dev/null
-    [ -f /usr/share/applications/com.cloudflare.WarpTaskbar.desktop ] && warp-cli connect || xdg-open "https://pkg.cloudflareclient.com/" &>/dev/null
+    [ -f /usr/share/applications/com.cloudflare.WarpTaskbar.desktop ] && warp-cli connect || openUrl "https://pkg.cloudflareclient.com/"
   fi
-  case "$SearchEngine" in
-    DuckDuckGo) searchQuery="https://duckduckgo.com/?ia=web&q=(site%3Auptodown.com+OR+site%3Aapkpure.com)+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
-    Brave) searchQuery="https://search.brave.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
-    Google) searchQuery="https://www.google.com/search?q=%28uptodown.com+OR+apkpure.com%29+$appName" ;;  # +-site%3Aapkmirror.com+-site%3Aplay.google.com
-    Bing) searchQuery="https://www.bing.com/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
-    Yahoo) searchQuery="https://search.yahoo.com/search?p=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
-    Ecosia) searchQuery="https://www.ecosia.org/search?q=%28site%3Auptodown.com+OR+site%3Aapkpure.com%29+-site%3Aapkmirror.com+-site%3Aplay.google.com+$appName" ;;
-    Yandex) searchQuery="https://yandex.com/search?text=(uptodown.com+OR+apkpure.com)+$appName" ;;
-  esac
-  [ -n "$version" ] && searchQuery+="+$version"
-  [ -n "$versionCode" ] && searchQuery+="+($versionCode)"
-  if [ $isAndroid == true ]; then termux-open-url "$searchQuery"; elif [ $isMacOS == true ]; then open "$searchQuery"; else xdg-open "$searchQuery" &>/dev/null; fi
+  SearchURL+="$appName"
+  [ -n "$version" ] && SearchURL+="+$version"
+  [ -n "$versionCode" ] && SearchURL+="+($versionCode)"
+  openUrl "$SearchURL"
   echo; read -p "Press Enter to continue..."
 }
 
