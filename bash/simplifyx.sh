@@ -198,10 +198,10 @@ while true; do
     elif [ "$source" == "Apps" ]; then
       ([ -f "$simplifyNext/patchedApps.json" ] && [ $(jq '. | length' $simplifyNext/patchedApps.json) -gt 0 ]) && viewPatchedApps
     elif [ "$source" == "Add Sources" ]; then
-      read -r -p "patchesSource: " -i "ReVanced/revanced-patches" -e patchesSource
+      read -r -p "patchesSource: " -i "MorpheApp/morphe-patches" -e patchesSource
       read -r -p "displayName: " -i "${patchesSource/\//-}" -e displayName
       displayName=$(sed 's/ /-/g' <<< "$displayName")
-      cliVersions=(cliv5 cliv6 cliv4 cliv3 cliv2); cliSources=("inotia00/revanced-cli" "MorpheApp/morphe-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli-arsclib")
+      cliVersions=(cliv6 cliv5 cliv4 cliv3 cliv2); cliSources=("MorpheApp/morphe-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli-arsclib")
       if menu cliVersions bButtons cliSources; then
         cliSource="${cliSources[selected]}"
         cliVersion="${cliVersions[selected]}"
