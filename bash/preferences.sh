@@ -324,10 +324,35 @@ hostInfo() {
   fi
 }
 
+genBuildVersionCode() {
+  ([ $isAndroid == false ] && [ -n "$serial" ]) && bvsdkint=$(adb -s $serial shell getprop ro.build.version.sdk) || bvsdkint=$(getprop ro.build.version.sdk)
+  case "$bvsdkint" in
+    38) bvc="DAIFUKU" ;;
+    37) bvc="CINNAMON_BUN" ;;
+    36) bvc="BAKLAVA" ;;
+    35) bvc="VANILLA_ICE_CREAM" ;;
+    34) bvc="UPSIDE_DOWN_CAKE" ;;
+    33) bvc="TIRAMISU" ;;
+    32) bvc="S_V2" ;;
+    31) bvc="S" ;;
+    30) bvc="R" ;;
+    29) bvc="Q" ;;
+    28) bvc="P" ;;
+    27) bvc="O_MR1" ;;
+    26) bvc="O" ;;
+    25) bvc="N_MR1" ;;
+    24) bvc="N" ;;
+    23) bvc="M" ;;
+    22) bvc="LOLLIPOP_MR1" ;;
+    21) bvc="LOLLIPOP" ;;
+  esac
+}
+
 deviceInfo() {
+  genBuildVersionCode
   if [ $isAndroid == true ]; then
     echo "Model          : $(getprop ro.product.model)"
-    echo "Android Version: $(getprop ro.build.version.release) ($(getprop ro.build.version.sdk))"
+    echo "Android Version: $(getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(getprop ro.build.fingerprint)"
     echo "Kernel         : $(uname -s) $(uname -n) $(uname -r)"
     echo "Supported Archs: $(getprop ro.product.cpu.abilist)"
@@ -344,7 +369,7 @@ deviceInfo() {
     getprop ro.hardware | grep -q -E "ranchu|goldfish|blue_stacks|waydroid|vbox" && echo "isEmulator     : true" || echo "isEmulator     : false"
   elif [ -n "$serial" ]; then
     echo "Model          : $(adb -s $serial shell getprop ro.product.model)"
-    echo "Android Version: $(adb -s $serial shell getprop ro.build.version.release) ($(adb -s $serial shell getprop ro.build.version.sdk))"
+    echo "Android Version: $(adb -s $serial shell getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(adb -s $serial shell getprop ro.build.fingerprint)"
     echo "Kernel         : $(adb -s $serial shell uname -s) $(adb -s $serial shell uname -n) $(adb -s $serial shell uname -r)"
     echo "Supported Archs: $(adb -s $serial shell getprop ro.product.cpu.abilist)"
