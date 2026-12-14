@@ -13,6 +13,7 @@ isDns="Cloudflare"
 
 isAutoUpdatesScript=true
 isAutoUpdatesDependencies=true
+isAutoUpdateAPKEditor=true
 
 isEnableOptionalFeatures=true
 isSearchEngine=DuckDuckGo
@@ -36,9 +37,9 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
-[ $isAndroid == true ] && { all_key+=(AutoUpdatesTermux); all_value+=("$isAutoUpdatesTermux"); }
+all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+[ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
 if [ -n "$Android" ]; then
@@ -484,9 +485,9 @@ configure() {
         done
         ;;
       Updates)
-        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch")
-        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "")
-        [ $isAndroid == true ] && { updatesOptions+=("Auto updates Termux on launch"); updatesDescriptions+=(""); }
+        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch" "Auto update APKEditor on launch")
+        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "" "")
+        [ $isAndroid == true ] && { updatesOptions+=("Auto update Aapt2 on launch" "Auto update Termux on launch"); updatesDescriptions+=("" ""); }
         selected_up_opt=0
         while true; do
           menu updatesOptions bButtons updatesDescriptions "" "$selected_up_opt" && selected_up_opt=$selected || break
@@ -503,9 +504,18 @@ configure() {
               confirmPrompt "Auto updates dependencies on launch" tfButtons "$AutoUpdatesDependencies" && AutoUpdatesDependencies=true || AutoUpdatesDependencies=false
               config "AutoUpdatesDependencies" "$AutoUpdatesDependencies"
               ;;
-            "Auto updates Termux on launch")
-              confirmPrompt "AutoUpdatesTermux" tfButtons "$AutoUpdatesTermux" && AutoUpdatesTermux=true || AutoUpdatesTermux=false
-              config "AutoUpdatesTermux" "$AutoUpdatesTermux"
+            "Auto update APKEditor on launch")
+              confirmPrompt "AutoUpdateAPKEditor" tfButtons "$AutoUpdateAPKEditor" && AutoUpdateAPKEditor=true || AutoUpdateAPKEditor=false
+              config "AutoUpdateAPKEditor" "$AutoUpdateAPKEditor"
+              ;;
+            "Auto update Aapt2 on launch")
+              confirmPrompt "AutoUpdateAapt2" tfButtons "$AutoUpdateAapt2" && AutoUpdateAapt2=true || AutoUpdateAapt2=false
+              config "AutoUpdateAapt2" "$AutoUpdateAapt2"
+              ;;
+            "Auto update Termux on launch")
+              confirmPrompt "AutoUpdateTermux" tfButtons "$AutoUpdateTermux" && AutoUpdateTermux=true || AutoUpdateTermux=false
+              config "AutoUpdateTermux" "$AutoUpdateTermux"
+              ;;
           esac
         done
         ;;

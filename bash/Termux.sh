@@ -4,16 +4,19 @@
 
 isJdk="21"
 isAutoUpdatesDependencies=true
-isAutoUpdatesTermux=true
+isAutoUpdateAapt2=true
+isAutoUpdateTermux=true
 if [ -f "$simplifyNextJson" ]; then
   jdk=$(jq -r '.jdk' "$simplifyNextJson" 2>/dev/null)
   AutoUpdatesDependencies=$(jq -r '.AutoUpdatesDependencies' "$simplifyNextJson" 2>/dev/null)
-  AutoUpdatesTermux=$(jq -r '.AutoUpdatesTermux' "$simplifyNextJson" 2>/dev/null)
+  AutoUpdateAapt2=$(jq -r '.AutoUpdateAapt2' "$simplifyNextJson" 2>/dev/null)
+  AutoUpdateTermux=$(jq -r '.AutoUpdateTermux' "$simplifyNextJson" 2>/dev/null)
   aapt2=$(jq -r '.aapt2' "$simplifyNextJson" 2>/dev/null)
 else
   jdk="$isJdk"
   AutoUpdatesDependencies="$isAutoUpdatesDependencies"
-  AutoUpdatesTermux="$isAutoUpdatesTermux"
+  AutoUpdateAapt2="$isAutoUpdateAapt2"
+  AutoUpdateTermux="$isAutoUpdateTermux"
 fi
 
 Android=$(getprop ro.build.version.release | cut -d. -f1)
@@ -198,13 +201,20 @@ installTermuxAPI() {
   checkTermuxAPI
 }
 
-if checkInternet; then
-  tag_name=$(curl -sL https://api.github.com/repos/ReVanced/aapt2/releases/latest | jq -r '.tag_name')
-  ([ ! -f $PREFIX/bin/aapt2 ] || [ "$tag_name" != "$aapt2" ]) && { rm -f $PREFIX/bin/aapt2 && curl -L --progress-bar -C - -o $PREFIX/bin/aapt2 https://github.com/ReVanced/aapt2/releases/download/${tag_name}/aapt2-${cpuAbi} && chmod +x $PREFIX/bin/aapt2 && $PREFIX/bin/aapt2 version 2>&1 && config "aapt2" "$tag_name"; }
-fi
-aapt2="$PREFIX/bin/aapt2"
 java="$PREFIX/lib/jvm/java-$jdk-openjdk/bin/java"
 keytool="$PREFIX/lib/jvm/java-$jdk-openjdk/bin/keytool"
+aapt2="$PREFIX/bin/aapt2"
+if [ -f $aapt2 ]; then
+  if [ $AutoUpdateAapt2 == true ] && checkInternet &>/dev/null; then
+    tag_name=$(curl -sL https://api.github.com/repos/ReVanced/aapt2/releases/latest | jq -r '.tag_name')
+    [ "$tag_name" != "$aapt2" ] && { rm -f $PREFIX/bin/aapt2 && dl "curl" "https://github.com/ReVanced/aapt2/releases/download/${tag_name}/aapt2-${cpuAbi}" "$PREFIX/bin/aapt2" && chmod +x $PREFIX/bin/aapt2 && $PREFIX/bin/aapt2 version 2>&1 && config "aapt2" "$tag_name"; }
+  fi
+else
+  if checkInternet &>/dev/null; then
+    tag_name=$(curl -sL https://api.github.com/repos/ReVanced/aapt2/releases/latest | jq -r '.tag_name')
+    [ "$tag_name" != "$aapt2" ] && { rm -f $PREFIX/bin/aapt2 && dl "curl" "https://github.com/ReVanced/aapt2/releases/download/${tag_name}/aapt2-${cpuAbi}" "$PREFIX/bin/aapt2" && chmod +x $PREFIX/bin/aapt2 && $PREFIX/bin/aapt2 version 2>&1 && config "aapt2" "$tag_name"; }
+  fi
+fi
 
 curl -sL -o "$simplifyNext/apkInstall.sh" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/main/Termux/apkInstall.sh"
 source $simplifyNext/apkInstall.sh
@@ -246,7 +256,7 @@ if [ ! -f "$HOME/.shortcuts/simplifyx" ] || [ ! -f "$HOME/.termux/widget/dynamic
   fi
 fi
 
-if [ $AutoUpdatesTermux == true ]; then
+if [ $AutoUpdateTermux == true ]; then
   if [ $Android -ge 8 ]; then
     tag_name=$(curl -sL ${ghAuthH} https://api.github.com/repos/termux/termux-app/releases/latest | jq -r '.tag_name')  # v0.118.3
     fileName="termux-app_${tag_name}+github-debug_$cpuAbi.apk"

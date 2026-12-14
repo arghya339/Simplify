@@ -160,7 +160,12 @@ fi
 crVersion=$(curl -sL "https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Android&num=1" | jq -r '.[0].version')
 USER_AGENT="Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$crVersion Mobile Safari/537.36"
 
-checkInternet &>/dev/null && { dlgh "REAndroid/APKEditor" "false" ".jar" "$simplifyNext" && APKEditorPath="$assetsPath" && unset "$assetsPath"; } || APKEditorPath=$(find "$simplifyNext" -type f -name "APKEditor-*.jar" -print -quit)
+APKEditorPath=$(find "$simplifyNext" -type f -name "APKEditor-*.jar" -print -quit)
+if [ -f "$APKEditorPath" ]; then
+  ([ $AutoUpdateAPKEditor == true ] && checkInternet &>/dev/null) && { dlgh "REAndroid/APKEditor" "false" ".jar" "$simplifyNext" && APKEditorPath="$assetsPath" && unset "$assetsPath"; }
+else
+  checkInternet &>/dev/null && { dlgh "REAndroid/APKEditor" "false" ".jar" "$simplifyNext" && APKEditorPath="$assetsPath" && unset "$assetsPath"; }
+fi
 
 branding() {
   base=${1:-branding}
