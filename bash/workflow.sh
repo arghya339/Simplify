@@ -52,7 +52,7 @@ patchingWorkflow() {
   if [ -f "$stockAPK" ]; then
     patchedAppsFilenameFormat="$appName-${source}_v$version-$patchesVersion"
     patchedAPK="$SimplUsr/$patchedAppsFilenameFormat.apk"
-    patchedLOG="$SimplUsr/$patchedAppsFilenameFormat.txt"
+    patcherLog="$SimplUsr/$patchedAppsFilenameFormat.txt"
     managePatches
     if [ $? -eq 0 ]; then
       assetsInfo() {
@@ -67,27 +67,27 @@ patchingWorkflow() {
         echo "App Version         : $version($versionCode)"
         echo "hasBeenAntisplit    : $hasBeenAntisplit"
       }
-      echo "-----------------Tool Info-----------------" > "$patchedLOG"
-      toolInfo >> "$patchedLOG"
-      echo "----------------System Info----------------" >> "$patchedLOG"
-      systemInfo >> "$patchedLOG"
+      echo "-----------------Tool Info-----------------" > "$patcherLog"
+      toolInfo >> "$patcherLog"
+      echo "----------------System Info----------------" >> "$patcherLog"
+      systemInfo >> "$patcherLog"
       if [ $isAndroid == true ]; then
-        echo "----------------Device Info----------------" >> "$patchedLOG"
-        deviceInfo >> "$patchedLOG"
+        echo "----------------Device Info----------------" >> "$patcherLog"
+        deviceInfo >> "$patcherLog"
       else
-        echo "-----------------Host Info-----------------" >> "$patchedLOG"
-        hostInfo >> "$patchedLOG"
+        echo "-----------------Host Info-----------------" >> "$patcherLog"
+        hostInfo >> "$patcherLog"
       fi
-      echo "-------------------Assets------------------" >> "$patchedLOG"
-      assetsInfo >> "$patchedLOG"
-      echo "-----------------Patch Args----------------" >> "$patchedLOG"
+      echo "-------------------Assets------------------" >> "$patcherLog"
+      assetsInfo >> "$patcherLog"
+      echo "-----------------Patcher Args----------------" >> "$patcherLog"
       for Cmd in "${patchCmd[@]}"; do
-        [[ $Cmd == *" "* ]] && echo -n "\"$Cmd\" " >> "$patchedLOG" || echo -n "$Cmd " >> "$patchedLOG"
+        [[ $Cmd == *" "* ]] && echo -n "\"$Cmd\" " >> "$patcherLog" || echo -n "$Cmd " >> "$patcherLog"
       done
-      echo >> "$patchedLOG"
+      echo >> "$patcherLog"
       echo -e "$running Patching $appName.."
       [ $isAndroid == true ] && termux-wake-lock
-      echo "-----------------Patch Log-----------------" >> "$patchedLOG"
+      echo "-----------------Patcher Log-----------------" >> "$patcherLog"
       if [ $EnableOptionalFeatures == true ]; then
         if [ "$cli" == "MorpheApp/morphe-cli" ]; then
           tasks=("Deleting existing temporary files directory" "Decoding all resources" "Executing patches" "Compiling patched dex files" "Compiling modified resources" "Aligning APK" "Signing APK" "Purging temporary files" "Purged resource cache directory")
@@ -98,7 +98,7 @@ patchingWorkflow() {
         while true; do
           unset task
           for ((i=0; i<${#tasks[@]}; i++)); do
-            ( grep -q "${tasks[i]}" "$patchedLOG" && [ ${status[i]} == false ] ) && { task="${tasks[i]}"; status[i]=true; break; }
+            ( grep -q "${tasks[i]}" "$patcherLog" && [ ${status[i]} == false ] ) && { task="${tasks[i]}"; status[i]=true; break; }
           done
           if [ -n "$task" ]; then
             if [ "$task" != "Purged resource cache directory" ]; then
@@ -118,7 +118,7 @@ patchingWorkflow() {
         done & OngoingPatchingNotifyTasks=$!
       fi
       time_now=$(date +%s)
-      "${patchCmd[@]}" 2>&1 | tee -a "$patchedLOG"
+      "${patchCmd[@]}" 2>&1 | tee -a "$patcherLog"
       if [ $EnableOptionalFeatures == true ]; then
         ([ $isAndroid == true ] && [ $foundTermuxAPI == true ]) && termux-notification-remove "patching_task"
         kill $OngoingPatchingNotifyTasks
@@ -133,7 +133,7 @@ patchingWorkflow() {
       fi
       [ $time_taken -ne 1 ] && unit="${unit}s"
       echo "Patching takes about $time_taken $unit"
-      echo "~~~~~~~~~~~~~~~~~~~~END~~~~~~~~~~~~~~~~~~~~" >> "$patchedLOG"
+      echo "~~~~~~~~~~~~~~~~~~~~END~~~~~~~~~~~~~~~~~~~~" >> "$patcherLog"
       [ $isAndroid == true ] && termux-wake-unlock
       [ "$source" == "RVX-ARSCLib" ] && { mv $SimplUsr/base.apk $patchedAPK; rm -f $SimplUsr/revanced.keystore; }
       rm -f "$SimplUsr/$patchedAppsFilenameFormat.keystore"
@@ -149,6 +149,7 @@ patchingWorkflow() {
           fi
         fi
         isPatchingSucceeded=true
+        [ $rmPtchrLog == true ] && rm -f "$patcherLog"
         [ "$rmStockApk" == true ] && { rm -f "$stockAPK"; stock=null; } || stock="$stockAPK"
         stockPKG="$package"
         patchedPKG=$($aapt2 dump badging "$patchedAPK" | awk -F"'" '/package/ {print $2}' | head -1)
@@ -201,17 +202,17 @@ patchingWorkflow() {
         if [ $EnableOptionalFeatures == true ]; then
           if [ $isAndroid == true ] && [ $foundTermuxAPI == true ]; then
             termux-media-player play "$simplifyNext/error.mp3" >/dev/null
-            termux-clipboard-set < "$patchedLOG"
+            termux-clipboard-set < "$patcherLog"
           elif [ $isMacOS == true ]; then
             afplay "$simplifyNext/error.mp3"
-            pbcopy < "$patchedLOG"
+            pbcopy < "$patcherLog"
           else
             mpv -V &>/dev/null && mpv "$simplifyNext/error.mp3" >/dev/null
-            wl-copy -v &>/dev/null && wl-copy < "$patchedLOG"
+            wl-copy -v &>/dev/null && wl-copy < "$patcherLog"
           fi
         fi
         isPatchingSucceeded=false
-        if grep -q "OutOfMemory" "$patchedLOG"; then
+        if grep -q "OutOfMemory" "$patcherLog"; then
           echo -e "$bad ${Red}OutOfMemoryError${Reset}: ${Yellow}Device RAM overloaded!${Reset}\n ${Blue}Solutions${Reset}:\n   1. ${Yellow}Close background apps.${Reset}\n   2. ${Yellow}Use device with >${memSize}GB RAM for patching apk.${Reset}"
         else
           bugReportURL="https://github.com/$patches/issues"

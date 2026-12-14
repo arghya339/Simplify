@@ -23,6 +23,7 @@ isButtonsSymbol="27A4"
 isToggleSymbol="Toggle"
 isSecureSymbol="Asterisk"
 
+isRmPtchrLog=false
 isRmStockApk=false
 isRmPatchedApk=false
 
@@ -37,8 +38,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -64,6 +65,7 @@ reloadConfig() {
   
   ShowUniversalPatches="$(jq -r '.ShowUniversalPatches' "$simplifyNextJson" 2>/dev/null)"
 
+  rmPtchrLog=$(jq -r '.rmPtchrLog' "$simplifyNextJson" 2>/dev/null)
   rmStockApk="$(jq -r '.rmStockApk' "$simplifyNextJson" 2>/dev/null)"
   rmPatchedApk="$(jq -r '.rmPatchedApk' "$simplifyNextJson" 2>/dev/null)"
 
@@ -520,7 +522,7 @@ configure() {
         done
         ;;
       Delete)
-        deleteOptions=("Delete Stock Apk" "Delete Patched Apk" "Delete All Patched Log" "Delete All Mount Log" "Delete Patched App Runtime Logs" "Delete CLI" "Delete Patches" "Delete Integrations" "Delete MicroG" "Delete Keystore" "Delete Stock Apks After Successful Patching" "Delete Patched Apk After Installation" "Uninstall SimplifyNext")
+        deleteOptions=("Delete Stock Apk" "Delete Patched Apk" "Delete All Patcher Logs" "Delete Mount Log" "Delete Patched App Runtime Logs" "Delete Sources" "Delete CLI" "Delete Patches" "Delete Integrations" "Delete MicroG" "Delete Keystore" "Auto Delete Patcher Log After Successful Patching" "Auto Delete Stock Apks After Successful Patching" "Auto Delete Patched Apk After Installation" "Uninstall SimplifyNext")
         selected_del_opt=0
         while true; do
           menu deleteOptions bButtons "" "" "$selected_del_opt" && selected_del_opt=$selected || break
@@ -550,9 +552,17 @@ configure() {
                 fi
               done
               ;;
-            "Delete All Patched Log") find "$SimplUsr" -maxdepth 1 -type f -name "*-*_v*-*.txt" -exec echo "Deleting: {}" \; -exec rm -f {} \; 2>/dev/null ;;
-            "Delete All Mount Log") rm -f "$SimplUsr/mountLog.txt" "$SimplUsr/MountLog.txt" ;;
+            "Delete All Patcher Logs") find "$SimplUsr" -maxdepth 1 -type f -name "*-*_v*-*.txt" -exec echo "Deleting: {}" \; -exec rm -f {} \; 2>/dev/null ;;
+            "Delete Mount Log") rm -f "$SimplUsr/mountLog.txt" "$SimplUsr/MountLog.txt" ;;
             "Delete Patched App Runtime Logs") rm -f "$SimplUsr/PatchedAppRuntimeLogs.txt" ;;
+            "Delete Sources")
+              sources=($(jq -r '.[].source' $simplifyNext/sources.json))
+              patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
+              if menu sources bButtons patches; then
+                source="${sources[selected]}"
+                pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to delete “${source}”?" "pButtons" "1" && { jq --arg source "$source" 'map(select(.source != $source))' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json; }
+              fi
+              ;;
             "Delete CLI")
               while true; do
                 clis=($(basename -a "$simplifyNext"/[0-9] 2>/dev/null))
@@ -630,12 +640,16 @@ configure() {
                 [ "$response" == "Confirm" ] && rm -f "$simplifyNext/ks.keystore" "$simplifyNext/ks.json"
               fi
               ;;
-            "Delete Stock Apks After Successful Patching")
-              confirmPrompt "deleteStockApksAfterSuccessfulPatching" tfButtons "$rmStockApk" && rmStockApk=true || rmStockApk=false
+            "Auto Delete Patcher Log After Successful Patching")
+              confirmPrompt "Auto delete patcher log after successful patching" tfButtons "$rmPtchrLog" && rmPtchrLog=true || rmPtchrLog=false
+              config "rmPtchrLog" "$rmPtchrLog"
+              ;;
+            "Auto Delete Stock Apks After Successful Patching")
+              confirmPrompt "Auto delete stock apks after successful patching" tfButtons "$rmStockApk" && rmStockApk=true || rmStockApk=false
               config "rmStockApk" "$rmStockApk"
               ;;
-            "Delete Patched Apk After Installation")
-              confirmPrompt "deletePatchedApksAfterInstallation" tfButtons "$rmPatchedApk" && rmPatchedApk=true || rmPatchedApk=false
+            "Auto Delete Patched Apk After Installation")
+              confirmPrompt "Auto delete patched apk after installation" tfButtons "$rmPatchedApk" && rmPatchedApk=true || rmPatchedApk=false
               config "rmPatchedApk" "$rmPatchedApk"
               ;;
             "Uninstall SimplifyNext")
