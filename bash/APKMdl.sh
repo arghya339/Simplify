@@ -67,7 +67,7 @@ scrapeVersionsList() {
     latestUploadsQueryString=$(basename "$latestUploadsUrl" 2>/dev/null)
     latestUploadsHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$latestUploadsUrl")
     if ! grep -q "_cf_chl_" <<< "$latestUploadsHtml"; then
-      lastPage=$(pup 'a.last[aria-label="Last Page"] attr{href}' <<< "$latestUploadsHtml" | grep -oE '[0-9]+' | head -1)
+      lastPage=$(pup 'a.last[aria-label="Last page"] attr{href}' <<< "$latestUploadsHtml" | grep -oE '[0-9]+' | head -1)
       while true; do
         [ $page -eq 1 ] && echo -e "$info Latest $appName Uploads" || echo -e "$info Latest $appName Uploads - Page $page"
         latestUploadsUrl="https://www.apkmirror.com/uploads/page/$page/$latestUploadsQueryString"
@@ -122,7 +122,7 @@ fetchVersionURL() {
       latestUploadsHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$latestUploadsUrl")
       grep -q "_cf_chl_" <<< "$latestUploadsHtml" && cf_chl_error && break
       pup 'span.infoSlide-name:contains("Version:") + span.infoSlide-value text{}' <<< $latestUploadsHtml
-      latestUploadsJson=$(pup 'a.fontBlack json{}' <<< "$latestUploadsHtml" | jq -c '[.[] | select(.text != null) | {title: .text, link: ("https://www.apkmirror.com" + .href)}]')
+      latestUploadsJson=$(pup 'div.listWidget:first-of-type a.fontBlack json{}' <<< "$latestUploadsHtml" | jq '[.[] | {title: .text, link: ("https://www.apkmirror.com" + .href)}]')
       versionLink=$(jq -r --arg version "$version" '.[] | select(.title | test($version)) | .link' <<< "$latestUploadsJson" | head -1)
       if [ -n "$versionLink" ]; then
         echo -e "$good Found target version $version on page $page. Version page URL: ${Blue}$versionLink${Reset}"
