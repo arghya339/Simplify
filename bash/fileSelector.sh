@@ -210,25 +210,32 @@ fileSelector() {
                   versionName=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$appInfo")
                   versionCode=$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$appInfo")
                 elif [ "$ext" == "xapk" ]; then
-                  pv "$filePath" | ${archiveUtility} -xf - -C "$(dirname "$filePath" 2>/dev/null)/" --include "manifest.json"
-                  manifestJson="$(dirname "$filePath" 2>/dev/null)/manifest.json"
-                  pkgName=$(jq -r '.package_name' "$manifestJson")
-                  appLabel=$(jq -r '.name' "$manifestJson")
-                  versionName=$(jq -r '.version_name' "$manifestJson")
-                  versionCode=$(jq -r '.version_code' "$manifestJson")
-                  rm -f "$manifestJson"
+                  if ${archiveUtility} -tf "$filePath" | grep -qx 'manifest.json'; then  # for apkpure
+                    manifestJson=$(${archiveUtility} -xOf "$filePath" manifest.json)
+                    pkgName=$(jq -r '.package_name' <<< "$manifestJson")
+                    appLabel=$(jq -r '.name' <<< "$manifestJson")
+                    versionName=$(jq -r '.version_name' <<< "$manifestJson")
+                    versionCode=$(jq -r '.version_code' <<< "$manifestJson")
+                  else  # for uptodown
+                    base=$(bsdtar -tf "$filePath" | grep -v '^config\.')
+                    pv "$filePath" | ${archiveUtility} -xf - -C "$(dirname "$filePath" 2>/dev/null)/" --include "$base"
+                    basePath="$(dirname "$filePath" 2>/dev/null)/$base"
+                    appInfo=$($aapt2 dump badging "$basePath" 2>/dev/null)
+                    pkgName=$(awk -F"'" '/package/ {print $2}' <<< "$appInfo" | head -1)
+                    appLabel=$(awk -F"'" '/application-label:/ {print $2}' <<< "$appInfo")
+                    versionName=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$appInfo")
+                    versionCode=$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<< "$appInfo")
+                    rm -f "$basePath"
+                  fi
                 elif [ "$ext" == "apkm" ]; then
-                  pv "$filePath" | ${archiveUtility} -xf - -C "$(dirname "$filePath" 2>/dev/null)/" --include "info.json"
-                  infoJson="$(dirname "$filePath" 2>/dev/null)/info.json"
-                  pkgName=$(jq -r '.pname' "$infoJson")
-                  appLabel=$(jq -r '.app_name' "$infoJson")
-                  versionName=$(jq -r '.release_version' "$infoJson")
-                  versionCode=$(jq -r '.versioncode' "$infoJson")
-                  rm -f "$infoJson"
+                  infoJson=$(${archiveUtility} -xOf "$filePath" info.json)
+                  pkgName=$(jq -r '.pname' <<< "$infoJson")
+                  appLabel=$(jq -r '.app_name' <<< "$infoJson")
+                  versionName=$(jq -r '.release_version' <<< "$infoJson")
+                  versionCode=$(jq -r '.versioncode' <<< "$infoJson")
                 fi
                 echo -e "appName    : $appLabel\npackageName: $pkgName\nVersion    : $versionName ($versionCode)"
-                confirmPrompt "Do you want to proceed with this app?" "ynButtons" && response=Yes || release=No
-                if [ "$response" == "Yes" ]; then
+                if confirmPrompt "Do you want to proceed with this app?" ynButtons; then
                   [ "$ext" == "apk" ] || antisplitApp "$filePath" "$pkgName"
                   echo "filePath: $filePath"
                   printf '\033[?25h'
@@ -238,8 +245,8 @@ fileSelector() {
                   unset filePath
                 fi
               else
-                echo -e "$notice Invalid file type! You must select an Android package (*.apk, *.apks, *.xapk, *.apkm)."
-                echo; read -p "Press Enter to continue..."
+                echo -e "$notice Invalid file type! You must select an Android package (*.apk, *.apks, *.xapk, *.apkm).\n"
+                read -p "Press Enter to continue..."
               fi
             elif [ "$allowed" == "json" ]; then
               if [ "$ext" == "json" ]; then
