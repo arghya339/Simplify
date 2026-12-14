@@ -904,13 +904,17 @@ configure() {
               ;;
             "Enable SimplifyNext Optional Features")
               confirmPrompt "Enable SimplifyNext Optional Features" "tfButtons" "$EnableOptionalFeatures" && EnableOptionalFeatures=true || EnableOptionalFeatures=false
-              config "EnableOptionalFeatures" "$EnableOptionalFeatures"
               if [ $EnableOptionalFeatures == true ]; then
                 if [ $isAndroid == true ]; then
-                  installTermuxAPI
+                  checkInternet && { config "EnableOptionalFeatures" "$EnableOptionalFeatures"; installTermuxAPI; }
                 elif [ $isMacOS == false ]; then
-                  pkgInstall "mpv"
-                  wl-copy -v &>/dev/null || aptInstall "wl-clipboard"  # Not Pre-installed on Debian, OpenSUSE, Alpine
+                  if checkInternet; then
+                    config "EnableOptionalFeatures" "$EnableOptionalFeatures"
+                    pkgInstall "mpv"
+                    wl-copy -v &>/dev/null || aptInstall "wl-clipboard"  # Not Pre-installed on Debian, OpenSUSE, Alpine
+                  fi
+                else
+                  config "EnableOptionalFeatures" "$EnableOptionalFeatures"
                 fi
               fi
               ;;
