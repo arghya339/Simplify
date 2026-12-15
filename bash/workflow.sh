@@ -8,7 +8,7 @@ patchingWorkflow() {
     [ "$appName" != "$package" ] && APKSources=(APKMirror) || APKSources=()
     APKSources+=(Storage)
     { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && ( [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null ); } && APKSources+=(Installed)
-    menu APKSources bButtons && APKSource="${APKSources[selected_option_idx]}"
+    menu APKSources bButtons && APKSource="${APKSources[selected_option_idx]}" || return 1
     case "$APKSource" in
       APKMirror)
         if [ "$cli" == "MorpheApp/morphe-cli" ] || [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
@@ -16,29 +16,17 @@ patchingWorkflow() {
         else
           mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.vtargets // [])[]?.version | select(. != null)' "$sourceDir/apps.json")
         fi
-        if [ ${#versions[@]} -gt 1 ]; then
-          menu versions cButtons || selected=0
-        else
-          selected=0
-        fi
-        version="${versions[selected]}"
+        menu versions bButtons || return 1
+        version="${versions[selected_option_idx]}"
         if [ "$cli" == "MorpheApp/morphe-cli" ] && [ -n "$version" ]; then
           ARCH="${cpuAbi^^}"
           versionCode=$(jq -r --arg pkg "$package" --arg ver "$version" --arg arch "${ARCH//-/_}" '.[] | select(.package == $pkg) | (.vtargets // [])[] | select(type == "object" and .version == $ver) | (.versionCodes[$arch]? // empty)' "$sourceDir/apps.json")
         fi
-        pButtons=("<Auto>" "<Manual>"); confirmPrompt "Select versionURL fetching method" "pButtons" && response="Auto" || response="Manual"
+        pButtons=("<Auto>" "<Manual>"); confirmPrompt "Select app versions fetching method" "pButtons" && response="Auto" || response="Manual"
         if [ -z "$version" ]; then
-          if [ "$response" == "Auto" ]; then
-            fetchReleaseURL
-          else
-            scrapeVersionsList
-          fi
+          [ "$response" == "Auto" ] && { fetchReleaseURL || return 1; } || { scrapeVersionsList; return 1; }
         else
-          if [ "$response" == "Auto" ]; then
-            fetchVersionURL
-          else
-            scrapeVersionsList
-          fi
+          [ "$response" == "Auto" ] && { fetchVersionURL || return 1; } || { scrapeVersionsList; return 1; }
         fi
         versionCode="$vcode"
         ;;
@@ -53,8 +41,9 @@ patchingWorkflow() {
     patchedAppsFilenameFormat="$appName-${source}_v$version-$patchesVersion"
     patchedAPK="$SimplUsr/$patchedAppsFilenameFormat.apk"
     patcherLog="$SimplUsr/$patchedAppsFilenameFormat.txt"
-    managePatches
-    if [ $? -eq 0 ]; then
+    managePatches || return 1
+    [ $cliv -ge 5 ] && { editOptions || return 1; } || { editOptionsJson || return 1; }
+    buildPatchCmd
       assetsInfo() {
         echo "CLI Source          : $cli"
         echo "Patches Source      : $patches"
@@ -153,20 +142,27 @@ patchingWorkflow() {
         [ "$rmStockApk" == true ] && { rm -f "$stockAPK"; stock=null; } || stock="$stockAPK"
         stockPKG="$package"
         patchedPKG=$($aapt2 dump badging "$patchedAPK" | awk -F"'" '/package/ {print $2}' | head -1)
-        installed=false
-        mount=false
-        if [ $isAndroid == true ] || [ -n "$serial" ]; then
-          pButtons=("<Install>" "<Cancel>"); confirmPrompt "Do you want to install patched $appName APK?" "pButtons" && response="Install" || response="Cancel"
-          if [ "$response" == "Install" ]; then
-            installed=true
-            if [ $su == true ]; then
-              pButtons=("<Install>" "<Mount>"); confirmPrompt "Select installation type" "pButtons" && response="Install" || response="Mount"
-            fi
-            if [ "$response" == "Install" ]; then
-              [ $isAndroid == true ] && apkInstall "$patchedAPK"
-              [ $isAndroid == false ] && adbInstall "$patchedAPK"
-            else
-              mount=true
+        installed=false; mounted=false
+        ([ $isAndroid == true ] || [ -n "$serial" ]) && opt=(Install)
+        [ $su == true ] && opt+=(Mount)
+        [ $isAndroid == true ] && opt+=(Share)
+        opt+=(OpenInFileMgr)
+        if menu opt bButtons; then
+            if [ "${opt[selected_option_idx]}" == "Install" ]; then
+              installed=true
+              [ $isAndroid == true ] && apkInstall "$patchedAPK" || adbInstall "$patchedAPK"
+            elif [ "${opt[selected_option_idx]}" == "Share" ]; then
+              termux-open --send "$patchedAPK"
+            elif [ "${opt[selected_option_idx]}" == "OpenInFileMgr" ]; then
+              if [ $isAndroid == true ]; then
+                am start -a android.intent.action.VIEW -d "content://com.android.externalstorage.documents/document/primary:Simplify" -t "vnd.android.document/directory" -n com.google.android.documentsui/com.android.documentsui.files.FilesActivity &>/dev/null || am start -a android.intent.action.VIEW -d "content://com.android.externalstorage.documents/document/primary:Simplify" -t "vnd.android.document/directory" -n com.android.documentsui/com.android.documentsui.files.FilesActivity &>/dev/null
+              elif [ $isMacOS == true ]; then
+                open -a Finder $SimplUsr
+              else
+                xdg-open $SimplUsr &>/dev/null
+              fi
+            elif [ "${opt[selected_option_idx]}" == "Mount" ]; then
+              mounted=true
               echo "-----------------Tool Info-----------------" > "$SimplUsr/mountLog.txt"
               toolInfo >> "$SimplUsr/mountLog.txt"
               echo "----------------System Info----------------" >> "$SimplUsr/mountLog.txt"
@@ -196,7 +192,6 @@ patchingWorkflow() {
               fi
               echo "~~~~~~~~~~~~~~~~~~~~END~~~~~~~~~~~~~~~~~~~~" >> "$SimplUsr/mountLog.txt"
             fi
-          fi
         fi
       else
         if [ $EnableOptionalFeatures == true ]; then
@@ -224,6 +219,5 @@ patchingWorkflow() {
       echo; read -p "Press Enter to continue..."
       [ "$rmPatchedApk" == "true" ] && { rm -f "$patchedAPK"; patched=null; } || patched="$patchedAPK"
       [ $isPatchingSucceeded == true ] && patchedAppsJson
-    fi
   fi
 }

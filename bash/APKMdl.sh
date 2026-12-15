@@ -6,7 +6,7 @@ fetchReleaseURL() {
   unset versionLink
   RESPONSE_JSON=$(curl -sS ${dohArg[@]} $APKM_REST_API_URL -A "$USER_AGENT" -H 'Accept: application/json' -H 'Content-Type: application/json' -H "Authorization: Basic $AUTH_TOKEN" -d "{\"pnames\":[\"$package\"]}")
   versionLink="https://www.apkmirror.com$(jq -r ".data[] | select(.pname == \"$package\") | .release.link" <<< "$RESPONSE_JSON")"
-  fetchVariant
+  fetchVariant || return 1
 }
 
 cf_chl_error() {
@@ -49,7 +49,7 @@ breadcrumbsMenu() {
       appPageHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" "$link")
       grep -q "_cf_chl_" <<< "$appPageHtml" && { cf_chl_error && return 1; } || return 0
     else
-      echo "hasBreadcrumbsMenu: $hasBreadcrumbsMenu"
+      #echo "hasBreadcrumbsMenu: $hasBreadcrumbsMenu"
       return 0
     fi
   else
@@ -85,7 +85,7 @@ scrapeVersionsList() {
         [ $page -ge 2 ] && availableVersions+=(Prev)
         [ $page -ne $lastPage ] && { availableVersions+=(Next); availableVersions+=(Last); }
         mapfile -t versionUrls < <(jq -r '.[] | .link' <<< "$latestUploadsJson")
-        menu availableVersions bButtons versionUrls || break
+        menu availableVersions bButtons versionUrls || return 1
         if [ "${availableVersions[selected_option_idx]}" == "First" ]; then
           page=1
         elif [ "${availableVersions[selected_option_idx]}" == "Prev" ]; then
@@ -106,7 +106,7 @@ scrapeVersionsList() {
       cf_chl_error
     fi
   fi
-  [ -n "$versionLink" ] && fetchVariant
+  [ -n "$versionLink" ] && { fetchVariant || return 1; } || return 1
 }
 
 fetchVersionURL() {
@@ -133,7 +133,7 @@ fetchVersionURL() {
       fi
     done
   fi
-  [ -n "$versionLink" ] && fetchVariant
+  [ -n "$versionLink" ] && { fetchVariant || return 1; } || return 1
 }
 
 fetchVariant() {
@@ -180,6 +180,8 @@ fetchVariant() {
       IFS=$'\t' read -r version vcode type arch os dpi link <<< "${variantsTableRow[selected_option_idx]}"
       variantLink="$link"
       echo -e "$notice Selected Variant: \n$info versionCode: $vcode | Type: $type | Arch: $arch | OS: $os | DPI: $dpi | Link: ${Blue}$variantLink${Reset}"
+    else
+      return 1
     fi
   else
     cf_chl_error

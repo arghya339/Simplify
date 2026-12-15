@@ -13,7 +13,8 @@ editOptions() {
   selected_pn=0
   while true; do
     if [ ${#patchNamesContainOptions[@]} -gt 0 ]; then
-      if menu patchNamesContainOptions cButtons patchDescriptionsContainOptions "" $selected_pn; then
+      if menu patchNamesContainOptions edbButtons patchDescriptionsContainOptions "" $selected_pn; then
+        [ $selected_button_idx -eq 1 ] && return 0
         selected_pn=$selected_option_idx
         patchNamecontainOptions="${patchNamesContainOptions[selected_pn]}"
         if [ "$ShowUniversalPatches" == true ]; then
@@ -31,7 +32,7 @@ editOptions() {
         selected_o=0
         while true; do
           if [ ${#patchNameOptionsTitles[@]} -gt 0 ]; then
-            if menu patchNameOptionsTitles bButtons patchNameOptionsDescriptions "" $selected_o; then
+            if menu patchNameOptionsTitles ebButtons patchNameOptionsDescriptions "" $selected_o; then
               selected_o=$selected_option_idx
               patchNameOptionsKey="${patchNameOptionsKeys[selected_o]}"
               if [ "$ShowUniversalPatches" == true ]; then
@@ -101,7 +102,7 @@ editOptions() {
               for ((i=0; i<${#optionsKeys[@]}; i++)); do
                 [ "${optionsKeyValues[i]}" == "$optionsDefaultValue" ] && { keys+=("${optionsKeys[i]} (Default)"); selected_k=${selected_k:-$i}; } || keys+=("${optionsKeys[i]}")
               done
-              if menu keys bButtons optionsKeyValues "" $selected_k; then
+              if menu keys ebButtons optionsKeyValues "" $selected_k; then
                 key="${keys[selected_option_idx]}"
                 optionsKeyValue="${optionsKeyValues[selected_option_idx]}"
                 key="${key%% (Default)}"
@@ -126,7 +127,7 @@ editOptions() {
           fi
         done
       else
-        break
+        return 1
       fi
     else
       break

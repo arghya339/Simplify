@@ -63,7 +63,7 @@ patchedAppsJson() {
   "name": "$appName",
   "version": "$version",
   "patch": "$patchesVersion",
-  "mount": $mount,
+  "mounted": $mounted,
   "installed": $installed,
   "stock": "$stock",
   "patched": "$patched",
@@ -120,7 +120,7 @@ viewPatchedApps() {
   mapfile -t stocks < <(jq -r '.[].stock' $simplifyNext/patchedApps.json)
   mapfile -t patcheds < <(jq -r '.[].patched' $simplifyNext/patchedApps.json)
   installeds=($(jq -r '.[].installed' $simplifyNext/patchedApps.json))
-  mounts=($(jq -r '.[].mount' $simplifyNext/patchedApps.json))
+  mounteds=($(jq -r '.[].mounted' $simplifyNext/patchedApps.json))
   patchedDates=($(jq -r '.[].date' $simplifyNext/patchedApps.json))
   now=$(date +%s)
   patchedAges=()
@@ -166,7 +166,7 @@ viewPatchedApps() {
     stock="${stocks[selected_patched_app]}"
     patched="${patcheds[selected_patched_app]}"
     installed="${installeds[selected_patched_app]}"
-    mount="${mounts[selected_patched_app]}"
+    mounted="${mounteds[selected_patched_app]}"
     appliedPatchesJson=$(jq -r ".[$selected_patched_app].patchUse" $simplifyNext/patchedApps.json)
     while true; do
       opts=("App Info" Action)
@@ -174,7 +174,7 @@ viewPatchedApps() {
       opt="${opts[selected_option_idx]}"
       case "$opt" in
         "App Info")
-          [ $mount == true ] && package="$spackage" || package="$ppackage"
+          [ $mounted == true ] && package="$spackage" || package="$ppackage"
           echo "appName: $name"
           echo "package: $package"
           echo "version: $version ($source-$patch)"
@@ -193,13 +193,13 @@ viewPatchedApps() {
           fi
           ([ $isAndroid == true ] && [ "$patched" != "null" ]) && actions+=(Share)
           [[ "$patched" != "null" && "$installed" == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Install)
-          [[ "$patched" != "null" && "$installed" == true && "$mount" == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Reinstall)
-          ([ "$patched" != "null" ] && [ "$stock" != "null" ] && [ $su == true ] && [ $mount == false ]) && actions+=(Mount)
-          ([ "$patched" != "null" ] && [ "$stock" != "null" ] && [ $su == true ] && [ $mount == true ]) && actions+=(Remount)
-          [[ $installed == true && $mount == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Uninstall)
-          ([ $su == true ] && [ $mount == true ]) && actions+=(Unmount)
+          [[ "$patched" != "null" && "$installed" == true && "$mounted" == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Reinstall)
+          ([ "$patched" != "null" ] && [ "$stock" != "null" ] && [ $su == true ] && [ $mounted == false ]) && actions+=(Mount)
+          ([ "$patched" != "null" ] && [ "$stock" != "null" ] && [ $su == true ] && [ $mounted == true ]) && actions+=(Remount)
+          [[ $installed == true && $mounted == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Uninstall)
+          ([ $su == true ] && [ $mounted == true ]) && actions+=(Unmount)
           [ "$patched" != "null" ] && actions+=(Delete)
-          if [ $installed == true ] || [ $mount == true ]; then
+          if [ $installed == true ] || [ $mounted == true ]; then
             { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && ( [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null ); } && actions+=("Capture Patched App Runtime Logs")
           fi
           selected_action=0
@@ -209,7 +209,7 @@ viewPatchedApps() {
             case "$action" in
               Share) termux-open --send "$patched" ;;
               Open)
-                [ $mount == true ] && package="$spackage" || package="$ppackage"
+                [ $mounted == true ] && package="$spackage" || package="$ppackage"
                 shellCmd "monkey -p $package -c android.intent.category.LAUNCHER 1" &>/dev/null
                 ;;
               Repatch)
@@ -233,7 +233,7 @@ viewPatchedApps() {
                 [ -n "$serial" ] && adbInstall "$patched"
                 ;;
               Mount|Remount)
-                mount=true
+                mounted=true
                 jq --arg pkg "$spackage" --arg src "$source" --argjson stat true 'map(if (.spkg == $pkg and .source == $src) then .mount = $stat else . end)' $simplifyNext/patchedApps.json > tmp.json && mv tmp.json $simplifyNext/patchedApps.json
                 startMountLog
                 if [ $isAndroid == true ]; then
@@ -272,7 +272,7 @@ viewPatchedApps() {
               Unmount)
                 installed=false
                 jq --arg pkg "$ppackage" --arg src "$source" --argjson stat false 'map(if (.ppkg == $pkg and .source == $src) then .installed = $stat else . end)' $simplifyNext/patchedApps.json > tmp.json && mv tmp.json $simplifyNext/patchedApps.json
-                mount=false
+                mounted=false
                 jq --arg pkg "$spackage" --arg src "$source" --argjson stat false 'map(if (.spkg == $pkg and .source == $src) then .mount = $stat else . end)' $simplifyNext/patchedApps.json > tmp.json && mv tmp.json $simplifyNext/patchedApps.json
                 if [ $isAndroid == true ]; then
                   su -c "/system/bin/sh /data/adb/revanced/$spackage/${spackage}.sh" 2>/dev/null
@@ -287,7 +287,7 @@ viewPatchedApps() {
                 ;;
               "Applied Patches") viewAppliedPatches ;;
               "Capture Patched App Runtime Logs")
-                [ $mount == true ] && package="$spackage" || package="$ppackage"
+                [ $mounted == true ] && package="$spackage" || package="$ppackage"
                 cmdOut=$(shellCmd "pm resolve-activity --brief $package")
                 Activity=$(tail -1 <<< "$cmdOut")
                 runCmd "logcat -c" # Clear Old Logs

@@ -7,20 +7,21 @@ editOptionsJson() {
   mapfile -t patchNames < <(jq -r '.[].patchName' $sourceDir/options.json)
   while true; do
     if [ ${#patchNames[@]} -gt 0 ]; then
-      if menu patchNames cButtons; then
+      if menu patchNames edbButtons; then
+        [ $selected_button_idx -eq 1 ] && return 0
         patchName="${patchNames[selected_option_idx]}"
         while true; do
           mapfile -t patchKeys < <(jq -r --arg pn "$patchName" '.[] | select(.patchName == $pn) | .options[].key' $sourceDir/options.json)
           mapfile -t values < <(jq -r --arg pn "$patchName" '.[] | select(.patchName == $pn) | .options[].value' $sourceDir/options.json)
           if [ ${#patchKeys[@]} -gt 0 ]; then
-            if menu patchKeys bButtons; then
+            if menu patchKeys ebButtons; then
               patchKey="${patchKeys[selected_option_idx]}"
               value="${values[selected]}"
               keyValues=("$value")
               [ "$value" == "true" ] && keyValues+=(false)
               [ "$value" == "false" ] && keyValues+=(true)
               [[ "$value" != "true" && "$value" != "false" ]] && keyValues+=("Custom value")
-              if menu keyValues bButtons; then
+              if menu keyValues ebButtons; then
                 keyValue="${keyValues[selected_option_idx]}"
                 if [ "$keyValue" == "Custom value" ]; then
                   read -r -p $'\e[1m'"$patchNameOptionsKey: "$'\e[0m' -i "$optionsDefaultValue" -e customValue
@@ -39,7 +40,7 @@ editOptionsJson() {
           fi
         done
       else
-        break
+        return 1
       fi
     else
       break

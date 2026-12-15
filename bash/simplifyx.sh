@@ -66,7 +66,8 @@ POST_INSTALL="$simplifyNext/POST_INSTALL"
 simplifyNextJson="$simplifyNext/simplifyNext.json"
 eButtons=("<Select>" "<Exit>")
 bButtons=("<Select>" "<Back>")
-cButtons=("<Select>" "<Close>")
+edbButtons=("<Edit>" "<Done>" "<Back>")
+ebButtons=("<Edit>" "<Back>")
 ynButtons=("<Yes>" "<No>")
 tfButtons=("<true>" "<false>")
 

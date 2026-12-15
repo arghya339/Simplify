@@ -75,7 +75,5 @@ managePatches() {
       jq --arg pkg "$package" --arg pn "$patchName" --arg key "$patchKey" --argjson v "$value" 'map(if .name == $pn and any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end) then if .use != null then .[$key] = $v else .default = $v end else . end)' $sourceDir/patches-$patchesVersion.json > tmp.json && mv tmp.json $sourceDir/patches-$patchesVersion.json
     fi
   done
-  [ $cliv -ge 5 ] && editOptions || editOptionsJson
-  buildPatchCmd
   return 0
 }
