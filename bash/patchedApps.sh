@@ -5,11 +5,11 @@
 patchedAppsJson() {
   if jq -e --arg pkg "$package" '.. | (.packageName? // .name? // empty) | select(. == $pkg)' $sourceDir/patches-*.json >/dev/null; then
     if [ $ShowUniversalPatches == true ]; then
-      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] | 
+      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] |
         select(
-          (.use == true or .default == true) and 
-          (.compatiblePackages == null or any(.compatiblePackages[]?; 
-            .name == $pkg or 
+          (.use == true or .default == true) and
+          (.compatiblePackages == null or any(.compatiblePackages[]?;
+            .name == $pkg or
             ((.versions | type == "object") and .versions.packageName == $pkg)
           ))
         ) | {
@@ -23,11 +23,11 @@ patchedAppsJson() {
           }]
         }]' $sourceDir/patches-*.json)
     else
-      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] | 
+      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] |
         select(
-          (.use == true or .default == true) and 
-          (any(.compatiblePackages[]?; 
-            .name == $pkg or 
+          (.use == true or .default == true) and
+          (any(.compatiblePackages[]?;
+            .name == $pkg or
             ((.versions | type == "object") and .versions.packageName == $pkg)
           ))
         ) | {
@@ -99,7 +99,7 @@ viewAppliedPatches() {
     mapfile -t patchNames < <(jq -r '.[].name' <<< "$appliedPatchesJson")
     mapfile -t patchDescriptions < <(jq -r '.[].description | gsub("\n"; " ")' <<< "$appliedPatchesJson")
     menu patchNames bButtons patchDescriptions || break
-    patchName="${patchNames[selected]}"
+    patchName="${patchNames[selected_option_idx]}"
     while true; do
       mapfile -t optionsTitles < <(jq -r --arg pn "$patchName" '.[] | select(.name == $pn) | .options[].title' <<< $appliedPatchesJson)
       [ ${#optionsTitles[@]} -eq 0 ] && { echo -e "$notice This patch has no configurable options!"; sleep 1; break; }
@@ -153,7 +153,7 @@ viewPatchedApps() {
   done
   selected_patched_app=0
   while true; do
-    menu names bButtons ppackages versions "$selected_patched_app" && selected_patched_app=$selected || break
+    menu names bButtons ppackages versions "$selected_patched_app" && selected_patched_app=$selected_option_idx || break
     spackage="${spackages[selected_patched_app]}"
     ppackage="${ppackages[selected_patched_app]}"
     source="${sources[selected_patched_app]}"
@@ -171,7 +171,7 @@ viewPatchedApps() {
     while true; do
       opts=("App Info" Action)
       menu opts bButtons || break
-      opt="${opts[selected]}"
+      opt="${opts[selected_option_idx]}"
       case "$opt" in
         "App Info")
           [ $mount == true ] && package="$spackage" || package="$ppackage"
@@ -204,7 +204,7 @@ viewPatchedApps() {
           fi
           selected_action=0
           while true; do
-            menu actions bButtons "" "" "$selected_action" && selected_action=$selected || break
+            menu actions bButtons "" "" "$selected_action" && selected_action=$selected_option_idx || break
             action="${actions[selected_action]}"
             case "$action" in
               Share) termux-open --send "$patched" ;;

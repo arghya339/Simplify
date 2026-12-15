@@ -14,7 +14,7 @@ editOptions() {
   while true; do
     if [ ${#patchNamesContainOptions[@]} -gt 0 ]; then
       if menu patchNamesContainOptions cButtons patchDescriptionsContainOptions "" $selected_pn; then
-        selected_pn=$selected
+        selected_pn=$selected_option_idx
         patchNamecontainOptions="${patchNamesContainOptions[selected_pn]}"
         if [ "$ShowUniversalPatches" == true ]; then
           mapfile -t patchNameOptionsKeys < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
@@ -32,7 +32,7 @@ editOptions() {
         while true; do
           if [ ${#patchNameOptionsTitles[@]} -gt 0 ]; then
             if menu patchNameOptionsTitles bButtons patchNameOptionsDescriptions "" $selected_o; then
-              selected_o=$selected
+              selected_o=$selected_option_idx
               patchNameOptionsKey="${patchNameOptionsKeys[selected_o]}"
               if [ "$ShowUniversalPatches" == true ]; then
                 mapfile -t pairedOptions < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | if .values then (.values | to_entries[] | "\(.key)|\(.value)") else empty end' "$sourceDir/patches-$patchesVersion.json")
@@ -102,8 +102,8 @@ editOptions() {
                 [ "${optionsKeyValues[i]}" == "$optionsDefaultValue" ] && { keys+=("${optionsKeys[i]} (Default)"); selected_k=${selected_k:-$i}; } || keys+=("${optionsKeys[i]}")
               done
               if menu keys bButtons optionsKeyValues "" $selected_k; then
-                key="${keys[selected]}"
-                optionsKeyValue="${optionsKeyValues[selected]}"
+                key="${keys[selected_option_idx]}"
+                optionsKeyValue="${optionsKeyValues[selected_option_idx]}"
                 key="${key%% (Default)}"
                 if [ "$key" == "Custom value" ]; then
                   read -r -p $'\e[1m'"$patchNameOptionsKey: "$'\e[0m' -i "$optionsDefaultValue" -e customValue
@@ -136,19 +136,19 @@ editOptions() {
   hasOptions=$(jq 'any(.[]; .options | length > 0)' $sourceDir/patches-$patchesVersion.json)
   if [ "$hasOptions" == "true" ]; then
     # options.json
-    jq '[ 
-      .[] 
-      | select(.options | length > 0) 
-      | { 
-          patchName: .name, 
-          options: [ 
-            .options[] 
-            | { 
-                key: .key, 
-                value: .default 
-              } 
-          ] 
-        } 
+    jq '[
+      .[]
+      | select(.options | length > 0)
+      | {
+          patchName: .name,
+          options: [
+            .options[]
+            | {
+                key: .key,
+                value: .default
+              }
+          ]
+        }
     ] | unique_by(.patchName)' $sourceDir/patches-$patchesVersion.json
   fi
 comment

@@ -8,7 +8,7 @@ patchingWorkflow() {
     [ "$appName" != "$package" ] && APKSources=(APKMirror) || APKSources=()
     APKSources+=(Storage)
     { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && ( [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null ); } && APKSources+=(Installed)
-    menu APKSources bButtons && APKSource="${APKSources[selected]}"
+    menu APKSources bButtons && APKSource="${APKSources[selected_option_idx]}"
     case "$APKSource" in
       APKMirror)
         if [ "$cli" == "MorpheApp/morphe-cli" ] || [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
@@ -186,7 +186,7 @@ patchingWorkflow() {
                 fi
                 adb -s "$serial" shell "[ ! -f '/data/local/tmp/aapt2' ]" && { adb -s "$serial" push "$simplifyNext/aapt2-$cpuAbi" /data/local/tmp/aapt2 &>/dev/null && adb -s "$serial" shell "chmod +x /data/local/tmp/aapt2"; }
                 adb -s "$serial" push "$simplifyNext/apkMount.sh" /data/local/tmp/apkMount.sh &>/dev/null && adb -s "$serial" shell "chmod +x /data/local/tmp/apkMount.sh"
-              
+
                 stockFileName=$(basename "$stockAPK" 2>/dev/null)
                 patchedFileName=$(basename "$patchedAPK" 2>/dev/null)
                 adb -s $serial push "$stockAPK" "/data/local/tmp"

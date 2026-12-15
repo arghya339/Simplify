@@ -17,7 +17,7 @@ getSerial() {
       models+=("$(adb -s $serial shell getprop ro.product.model)")
     done
     if menu device bButtons serials; then
-      serial="${serials[selected]}"
+      serial="${serials[selected_option_idx]}"
     fi
   fi
   [ -n "$serial" ] && echo -e "$info serial: $serial"
@@ -111,7 +111,7 @@ installedAppPicker() {
   pickers=(selectedApp 3rdPartyApp systemApp)
   pickerd=("$appName ($package)" "third-party (installed) apps only" "system (pre-installed) apps only")
   if menu pickers bButtons pickerd; then
-    picker="${pickers[selected]}"
+    picker="${pickers[selected_option_idx]}"
     if [ "$picker" == "selectedApp" ]; then
       verify $package
       confirmPrompt "Do you want to export $appName app?" ynButtons && exportApp $package || rm -f $Download/$package.apk
@@ -120,7 +120,7 @@ installedAppPicker() {
       mapfile -t cmdOut < <(shellCmd "pm list packages $arg")
       packages=("${cmdOut[@]#package:}")
       if menu packages bButtons; then
-        package=${packages[selected]}
+        package=${packages[selected_option_idx]}
         verify $package
         confirmPrompt "Do you want to export $appName app?" ynButtons && exportApp $package || rm -f $Download/$package.apk
       fi

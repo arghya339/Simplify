@@ -22,7 +22,7 @@ viewPatches() {
   jq -e 'any(.[]; .compatiblePackages == null)' "$sourceDir/patches-$patchesVersion.json" >/dev/null && { existsPackages+=("null"); existsNames+=("Universal Patches"); }
   while true; do
     if menu existsNames bButtons existsPackages; then
-      package="${existsPackages[selected]}"
+      package="${existsPackages[selected_option_idx]}"
       if [ "$package" == "null" ]; then
         mapfile -t patchNames < <(jq -r '.[] | select(.compatiblePackages == null) .name' $sourceDir/patches-$patchesVersion.json)
         mapfile -t patchDescriptions < <(jq -r '.[] | select(.compatiblePackages == null) | (.description | tostring | gsub("\n"; " "))' $sourceDir/patches-$patchesVersion.json)
@@ -34,7 +34,7 @@ viewPatches() {
       fi
       while true; do
         if menu patchNames bButtons patchDescriptions versions; then
-          patchName="${patchNames[selected]}"
+          patchName="${patchNames[selected_option_idx]}"
           if [ "$package" == "null" ]; then
             mapfile -t optionsKeys < <(jq -r --arg pn "$patchName" '.[] | select(.compatiblePackages == null) | select(.name == $pn) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
             mapfile -t optionsTitles < <(jq -r --arg pn "$patchName" '.[] | select(.compatiblePackages == null) | select(.name == $pn) | .options[] | (if .title then .title else .name end)' $sourceDir/patches-$patchesVersion.json)
@@ -47,8 +47,8 @@ viewPatches() {
           if [ ${#optionsTitles[@]} -gt 0 ]; then
             while true; do
               if menu optionsTitles bButtons optionsDescriptions; then
-                optionsKey="${optionsKeys[selected]}"
-                optionsTitle="${optionsTitles[selected]}"
+                optionsKey="${optionsKeys[selected_option_idx]}"
+                optionsTitle="${optionsTitles[selected_option_idx]}"
                 if [ "$package" == "null" ]; then
                   mapfile -t pairedOptions < <(jq -r --arg pn "$patchName" '.[] | select(.compatiblePackages == null) | select(.name == $pn) | .options[] | select((.name == "Package name") or (.key == "packageName")) | if .values != null then (.values | to_entries[] | "\(.key)|\(.value)") else "\(.default)|\(.default)" end' "$sourceDir/patches-$patchesVersion.json")
                 else

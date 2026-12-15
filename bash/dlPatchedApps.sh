@@ -60,12 +60,12 @@ dlPatchedApps() {
   mapfile -t names < <(jq -r '.[].name' $simplifyNext/dl.json)
   selected_pre_patched_app=0
   while true; do
-    menu names bButtons "" "" "$selected_pre_patched_app" && selected_pre_patched_app=$selected || break
+    menu names bButtons "" "" "$selected_pre_patched_app" && selected_pre_patched_app=$selected_option_idx || break
     name="${names[selected_pre_patched_app]}"
     channels=($(jq -r --arg n "$name" '.[] | select(.name==$n) | .assets | to_entries[] | select(.value | length > 0) | .key' $simplifyNext/dl.json))
     selected_channel=0
     if menu channels bButtons "" "" "$selected_channel"; then
-      selected_channel=$selected
+      selected_channel=$selected_option_idx
       channel="${channels[selected_channel]}"
       archs=($(jq -r --arg n "$name" --arg c "$channel" '.[] | select(.name==$n) | .assets[$c] | to_entries[] | select(.value != null) | .key' $simplifyNext/dl.json))
       assets_names=($(jq -r --arg n "$name" --arg c "$channel" '.[] | select(.name==$n) | .assets[$c] | to_entries[] | select(.value != null) | .value' $simplifyNext/dl.json))
@@ -75,7 +75,7 @@ dlPatchedApps() {
         selected_arch=0
       fi
       if menu archs bButtons "" "" "$selected_arch"; then
-        selected_arch=$selected
+        selected_arch=$selected_option_idx
         #arch="${archs[selected_arch]}"
         #assets_name=$(jq -r --arg n "$name" --arg c "$channel" --arg a "$arch" '.[] | select(.name==$n) | .assets[$c][$a]' $simplifyNext/dl.json)
         assets_name="${assets_names[selected_arch]}"
@@ -99,21 +99,21 @@ viewDlPatchedApps() {
     dates=($(jq -r '.[].date' "$simplifyNext/dlPatchedApps.json"))
     options=("Download Patched Apps" "Manage Downloaded Apps")
     if menu options bButtons; then
-      option="${options[selected]}"
+      option="${options[selected_option_idx]}"
       case "$option" in
         "Download Patched Apps") dlPatchedApps ;;
         "Manage Downloaded Apps")
           while true; do
             menu names bButtons packages || break
-            name="${names[selected]}"
-            repo="${repos[selected]}"
-            assets_name="${assets[selected]}"
-            package="${packages[selected]}"
-            versionName="${versionNames[selected]}"
-            versionCode="${versionCodes[selected]}"
-            installed="${installeds[selected]}"
-            patched="${patcheds[selected]}"
-            date="${dates[selected]}"
+            name="${names[selected_option_idx]}"
+            repo="${repos[selected_option_idx]}"
+            assets_name="${assets[selected_option_idx]}"
+            package="${packages[selected_option_idx]}"
+            versionName="${versionNames[selected_option_idx]}"
+            versionCode="${versionCodes[selected_option_idx]}"
+            installed="${installeds[selected_option_idx]}"
+            patched="${patcheds[selected_option_idx]}"
+            date="${dates[selected_option_idx]}"
             appsOptions=("App Info")
             if { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && { [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices 2>/dev/null | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null; }; }; then
               [ $installed == true ] && appsOptions+=(Open)
@@ -124,7 +124,7 @@ viewDlPatchedApps() {
             [[ $installed == true && ($isAndroid == true || -n "$serial") ]] && appsOptions+=(Update Uninstall)
             [ $patched != "null" ] && appsOptions+=(Delete)
             if menu appsOptions bButtons; then
-              appsOption="${appsOptions[selected]}"
+              appsOption="${appsOptions[selected_option_idx]}"
               case "$appsOption" in
                 "App Info") echo -e "name: $name\npackage: $package\nversion: $versionName ($versionCode)\ndate: $date" ;;
                 Share)

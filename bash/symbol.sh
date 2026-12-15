@@ -2,23 +2,23 @@
 
 # Copyright (C) 2026, Arghyadeep Mondal <github.com/arghya339>
 
-ButtonsSymbol="$(jq -r '.ButtonsSymbol' "$simplifyNextJson" 2>/dev/null)"
-case "$ButtonsSymbol" in
-  "27A4") buttonsSymbol="➤" ;;
-  "27A3") buttonsSymbol="➣" ;;
-  "27A2") buttonsSymbol="➢" ;;
-  "25B6") buttonsSymbol="▶" ;;
-  "25B7") buttonsSymbol="▷" ;;
-  "276F") buttonsSymbol="❯" ;;
-  "2771") buttonsSymbol="❱" ;;
-  "00AA") buttonsSymbol="»" ;;
-  "2A20") buttonsSymbol="⨠" ;;
-  "279C") buttonsSymbol="➜" ;;
-  "279E") buttonsSymbol="➞" ;;
-  "2794") buttonsSymbol="➔" ;;
-  "27A0") buttonsSymbol="➠" ;;
-  "27BE") buttonsSymbol="➾" ;;
-  "1433") buttonsSymbol="ᐳ" ;;
+HighlightedButtonSymbol="$(jq -r '.HighlightedButtonSymbol' "$simplifyNextJson" 2>/dev/null)"
+case "$HighlightedButtonSymbol" in
+  "27A4") hl_button_symbol="➤" ;;
+  "27A3") hl_button_symbol="➣" ;;
+  "27A2") hl_button_symbol="➢" ;;
+  "25B6") hl_button_symbol="▶" ;;
+  "25B7") hl_button_symbol="▷" ;;
+  "276F") hl_button_symbol="❯" ;;
+  "2771") hl_button_symbol="❱" ;;
+  "00AA") hl_button_symbol="»" ;;
+  "2A20") hl_button_symbol="⨠" ;;
+  "279C") hl_button_symbol="➜" ;;
+  "279E") hl_button_symbol="➞" ;;
+  "2794") hl_button_symbol="➔" ;;
+  "27A0") hl_button_symbol="➠" ;;
+  "27BE") hl_button_symbol="➾" ;;
+  "1433") hl_button_symbol="ᐳ" ;;
 esac
 
 ToggleSymbol="$(jq -r '.ToggleSymbol' "$simplifyNextJson" 2>/dev/null)"

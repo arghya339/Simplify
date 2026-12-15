@@ -19,7 +19,7 @@ isEnableOptionalFeatures=true
 isSearchEngine=DuckDuckGo
 isShowUniversalPatches=false
 
-isButtonsSymbol="27A4"
+isHighlightedButtonSymbol="27A4"
 isToggleSymbol="Toggle"
 isSecureSymbol="Asterisk"
 
@@ -38,8 +38,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches ButtonsSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isButtonsSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -62,7 +62,7 @@ reloadConfig() {
   AutoUpdatesDependencies="$(jq -r '.AutoUpdatesDependencies' "$simplifyNextJson" 2>/dev/null)"
 
   EnableOptionalFeatures=$(jq -r '.EnableOptionalFeatures' "$simplifyNextJson" 2>/dev/null)
-  
+
   ShowUniversalPatches="$(jq -r '.ShowUniversalPatches' "$simplifyNextJson" 2>/dev/null)"
 
   rmPtchrLog=$(jq -r '.rmPtchrLog' "$simplifyNextJson" 2>/dev/null)
@@ -133,7 +133,7 @@ genPMCmd() {
   Installer=$(jq -r '.Installer' "$simplifyNextJson" 2>/dev/null)
   Reinstall=$(jq -r '.Reinstall' "$simplifyNextJson" 2>/dev/null)
   EnableRoolback=$(jq -r '.EnableRoolback' "$simplifyNextJson" 2>/dev/null)
-  
+
   if [ $isAndroid == true ]; then
     [ $InstallPackageFor -eq 0 ] && pmCmd="--user $(am get-current-user)" || pmCmd="--user all"
   else
@@ -399,39 +399,39 @@ configure() {
   configureDescriptions=("Toggle Symbol" "SimplifyNext Updates" "Delete Apps" "Import Patch Selection" "Export Patch Selection" "Reset Patch Selection" "RipLib" "About SimplifyNext" "Share SimplifyNext")
   selected_setting=0
   while true; do
-    menu configureOptions bButtons configureDescriptions "" "$selected_setting" && selected_setting=$selected || break
+    menu configureOptions bButtons configureDescriptions "" "$selected_setting" && selected_setting=$selected_option_idx || break
     configureOption="${configureOptions[selected_setting]}"
     case "$configureOption" in
       Customize)
         customizeOptions=("Highlighted Button Symbol" "Toggle Symbol" "Secure Symbol" "Show Script Branding On Launch")
         selected_customize_opt=0
         while true; do
-          menu customizeOptions bButtons "" "" "$selected_customize_opt" && selected_customize_opt=$selected || break
+          menu customizeOptions bButtons "" "" "$selected_customize_opt" && selected_customize_opt=$selected_option_idx || break
           customizeOption="${customizeOptions[selected_customize_opt]}"
           case "$customizeOption" in
             "Highlighted Button Symbol")
-              case "$ButtonsSymbol" in
-                "27A4") selected_button_symbol=0 ;;
-                "27A3") selected_button_symbol=1 ;;
-                "27A2") selected_button_symbol=2 ;;
-                "25B6") selected_button_symbol=3 ;;
-                "25B7") selected_button_symbol=4 ;;
-                "276F") selected_button_symbol=5 ;;
-                "2771") selected_button_symbol=6 ;;
-                "00AA") selected_button_symbol=7 ;;
-                "2A20") selected_button_symbol=8 ;;
-                "279C") selected_button_symbol=9 ;;
-                "279E") selected_button_symbol=10 ;;
-                "2794") selected_button_symbol=11 ;;
-                "27A0") selected_button_symbol=12 ;;
-                "27BE") selected_button_symbol=13 ;;
-                "1433") selected_button_symbol=14 ;;
+              case "$HighlightedButtonSymbol" in
+                "27A4") selected_hl_button_symbol=0 ;;
+                "27A3") selected_hl_button_symbol=1 ;;
+                "27A2") selected_hl_button_symbol=2 ;;
+                "25B6") selected_hl_button_symbol=3 ;;
+                "25B7") selected_hl_button_symbol=4 ;;
+                "276F") selected_hl_button_symbol=5 ;;
+                "2771") selected_hl_button_symbol=6 ;;
+                "00AA") selected_hl_button_symbol=7 ;;
+                "2A20") selected_hl_button_symbol=8 ;;
+                "279C") selected_hl_button_symbol=9 ;;
+                "279E") selected_hl_button_symbol=10 ;;
+                "2794") selected_hl_button_symbol=11 ;;
+                "27A0") selected_hl_button_symbol=12 ;;
+                "27BE") selected_hl_button_symbol=13 ;;
+                "1433") selected_hl_button_symbol=14 ;;
               esac
               symbols=("➤" "➣" "➢" "▶" "▷" "❯" "❱" "»" "⨠" "➜" "➞" "➔" "➠" "➾" "ᐳ")
               unicodes=("27A4" "27A3" "27A2" "25B6" "25B7" "276F" "2771" "00AA" "2A20" "279C" "279E" "2794" "27A0" "27BE" "1433")
-              if menu unicodes bButtons symbols "" "$selected_button_symbol"; then
-                ButtonsSymbol="${unicodes[selected]}"
-                config "ButtonsSymbol" "$ButtonsSymbol"
+              if menu unicodes bButtons symbols "" "$selected_hl_button_symbol"; then
+                HighlightedButtonSymbol="${unicodes[selected_option_idx]}"
+                config "HighlightedButtonSymbol" "$HighlightedButtonSymbol"
               fi
               ;;
             "Toggle Symbol")
@@ -454,7 +454,7 @@ configure() {
               symbols=("[ ]|[*]" "[ ]|[#]" "[ ]|[+]" "[0]|[1]" "[ ]|[✓]" "☐|☑" " |🜲" "〇━|━⚪" "〇|🔘" " |⬢" " |★" " |✦" " |⬧" " |⚑")
               names=(asteriskBox hashBox plusBox Binary tickBox checkBox Regulus Toggle radioButton Hexagon Star Sparkle Dymond Flag)
               if menu names bButtons symbols "" "$selected_toggle_symbol"; then
-                ToggleSymbol="${names[selected]}"
+                ToggleSymbol="${names[selected_option_idx]}"
                 config "ToggleSymbol" "$ToggleSymbol"
               fi
               ;;
@@ -474,7 +474,7 @@ configure() {
               symbols=("*" "●" "#" "×" "★" "✦" "⬧" "⬢" "■" "$")
               names=(Asterisk solidCircle Hash Multiplication Star Sparkle Dymond Hexagon Square dollarSign)
               if menu names bButtons symbols "" "$selected_secure_symbol"; then
-                SecureSymbol="${names[selected]}"
+                SecureSymbol="${names[selected_option_idx]}"
                 config "SecureSymbol" "$SecureSymbol"
               fi
               ;;
@@ -492,7 +492,7 @@ configure() {
         [ $isAndroid == true ] && { updatesOptions+=("Auto update Aapt2 on launch" "Auto update Termux on launch"); updatesDescriptions+=("" ""); }
         selected_up_opt=0
         while true; do
-          menu updatesOptions bButtons updatesDescriptions "" "$selected_up_opt" && selected_up_opt=$selected || break
+          menu updatesOptions bButtons updatesDescriptions "" "$selected_up_opt" && selected_up_opt=$selected_option_idx || break
           updatesOption="${updatesOptions[selected_up_opt]}"
           case "$updatesOption" in
             "Check for script updates") checkInternet && updates ;;
@@ -525,7 +525,7 @@ configure() {
         deleteOptions=("Delete Stock Apk" "Delete Patched Apk" "Delete All Patcher Logs" "Delete Mount Log" "Delete Patched App Runtime Logs" "Delete Sources" "Delete CLI" "Delete Patches" "Delete Integrations" "Delete MicroG" "Delete Keystore" "Auto Delete Patcher Log After Successful Patching" "Auto Delete Stock Apks After Successful Patching" "Auto Delete Patched Apk After Installation" "Uninstall SimplifyNext")
         selected_del_opt=0
         while true; do
-          menu deleteOptions bButtons "" "" "$selected_del_opt" && selected_del_opt=$selected || break
+          menu deleteOptions bButtons "" "" "$selected_del_opt" && selected_del_opt=$selected_option_idx || break
           deleteOption="${deleteOptions[selected_del_opt]}"
           case "$deleteOption" in
             "Delete Stock Apk")
@@ -533,7 +533,7 @@ configure() {
                 mapfile -t stockApks < <(find "$Download" -maxdepth 1 -type f -name "*_v*-*.apk" -exec basename {} \;)
                 if [ ${#stockApks[@]} -gt 0 ]; then
                   menu stockApks bButtons || break
-                  stockApk="${stockApks[selected]}"
+                  stockApk="${stockApks[selected_option_idx]}"
                   rm -f "$Download/$stockApk"
                 else
                   break
@@ -545,7 +545,7 @@ configure() {
                 mapfile -t patchedApks < <(find "$SimplUsr" -maxdepth 1 -type f -name "*-*_v*-*.apk" -exec basename {} \;)
                 if [ ${#patchedApks[@]} -gt 0 ]; then
                   menu patchedApks bButtons || break
-                  patchedApk="${patchedApks[selected]}"
+                  patchedApk="${patchedApks[selected_option_idx]}"
                   rm -f "$SimplUsr/$patchedApk"
                 else
                   break
@@ -559,7 +559,7 @@ configure() {
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
-                source="${sources[selected]}"
+                source="${sources[selected_option_idx]}"
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to delete “${source}”?" "pButtons" "1" && { jq --arg source "$source" 'map(select(.source != $source))' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json; }
               fi
               ;;
@@ -568,7 +568,7 @@ configure() {
                 clis=($(basename -a "$simplifyNext"/[0-9] 2>/dev/null))
                 if [ ${#clis[@]} -gt 0 ]; then
                   menu clis bButtons || break
-                  cliv=${clis[selected]}
+                  cliv=${clis[selected_option_idx]}
                   rm -rf "$simplifyNext/$cliv"
                 else
                   break
@@ -586,7 +586,7 @@ configure() {
                 done
                 if [ ${#existsSources[@]} -gt 0 ]; then
                   menu existsSources bButtons || break
-                  existsSource="${existsSources[selected]}"
+                  existsSource="${existsSources[selected_option_idx]}"
                   find "$simplifyNext/$existsSource" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' \) -delete
                   sleep 0.5
                 else
@@ -605,7 +605,7 @@ configure() {
                 done
                 if [ ${#existsSources[@]} -gt 0 ]; then
                   menu existsSources bButtons || break
-                  existsSource="${existsSources[selected]}"
+                  existsSource="${existsSources[selected_option_idx]}"
                   find "$simplifyNext/$existsSource" -maxdepth 1 -type f -name "revanced-integrations-*.apk" -delete
                   sleep 0.5
                 else
@@ -621,7 +621,7 @@ configure() {
               [ -d "$SimplUsr/MorpheApp-MicroG-RE" ] && microgs+=("MorpheApp/MicroG-RE")
               if [ ${#microgs[@]} -gt 0 ]; then
                 if menu microgs bButtons; then
-                  microg="${microgs[selected]}"
+                  microg="${microgs[selected_option_idx]}"
                   rm -rf "$SimplUsr/$(sed 's|/|-|g' <<< "$microg")"
                   sleep 0.5
                 fi
@@ -717,7 +717,7 @@ configure() {
         importDescriptions=("Import Android Keystore" "Import Patch Selection from ReVanced Manager" "" "" "")
         selected_import_opt=0
         while true; do
-          menu importOptions bButtons importDescriptions "" "$selected_import_opt" && selected_import_opt=$selected || break
+          menu importOptions bButtons importDescriptions "" "$selected_import_opt" && selected_import_opt=$selected_option_idx || break
           importOption="${importOptions[selected_import_opt]}"
           case "$importOption" in
             "Import Patch Selection")
@@ -728,7 +728,7 @@ configure() {
                 [ -d "$simplifyNext/${sources[i]}" ] && { existsSources+=("${sources[i]}"); existsPatches+=("${patches[i]}"); }
               done
               if menu existsSources bButtons existsPatches; then
-                source="${existsSources[selected]}"
+                source="${existsSources[selected_option_idx]}"
                 fileSelector "json"
                 if [ $? -eq 0 ]; then
                   importPatchSelectionJson="$filePath" && unset filePath
@@ -778,7 +778,7 @@ configure() {
         exportDescriptions=("Export Android Keystore" "Export Patch Selection for ReVanced Manager" "" "" "")
         selected_export_opt=0
         while true; do
-          menu exportOptions bButtons exportDescriptions "" "$selected_export_opt" && selected_export_opt=$selected || break
+          menu exportOptions bButtons exportDescriptions "" "$selected_export_opt" && selected_export_opt=$selected_option_idx || break
           exportOption="${exportOptions[selected_export_opt]}"
           case "$exportOption" in
             "Export Patch Selection")
@@ -789,7 +789,7 @@ configure() {
                 [ -d "$simplifyNext/${sources[i]}" ] && { existsSources+=("${sources[i]}"); existsPatches+=("${patches[i]}"); }
               done
               if menu existsSources bButtons existsPatches; then
-                source="${existsSources[selected]}"
+                source="${existsSources[selected_option_idx]}"
                 exportPatchSelection
               fi
               ;;
@@ -807,7 +807,7 @@ configure() {
         resetOptions=("Regenerate Keystore" "Reset Patch Selection" "Reset Patch Options" "Reset PatchSelection & PatchOptions" "Reset sources.json" "Reset Script Settings")
         selected_rst_opt=0
         while true; do
-          menu resetOptions bButtons "" "" "$selected_rst_opt" && selected_rst_opt=$selected || break
+          menu resetOptions bButtons "" "" "$selected_rst_opt" && selected_rst_opt=$selected_option_idx || break
           resetOption="${resetOptions[selected_rst_opt]}"
           case "$resetOption" in
             "Reset sources.json")
@@ -817,7 +817,7 @@ configure() {
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
-                source="${sources[selected]}"
+                source="${sources[selected_option_idx]}"
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
                 clivDir="$simplifyNext/$cliv"
                 sourceDir="$simplifyNext/$source"
@@ -830,7 +830,7 @@ configure() {
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
-                source="${sources[selected]}"
+                source="${sources[selected_option_idx]}"
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
                 clivDir="$simplifyNext/$cliv"
                 sourceDir="$simplifyNext/$source"
@@ -843,7 +843,7 @@ configure() {
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
-                source="${sources[selected]}"
+                source="${sources[selected_option_idx]}"
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset both patch selection & patch options of “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
                 [ "$response" == "Confirm" ] && rm -f "$source"/patches-*.json
                 sleep 0.5
@@ -860,7 +860,7 @@ configure() {
         selected_advanced_opt=0
         while true; do
           reloadConfig
-          menu advancedOptions bButtons advancedDescriptions "" "$selected_advanced_opt" && selected_advanced_opt=$selected || break
+          menu advancedOptions bButtons advancedDescriptions "" "$selected_advanced_opt" && selected_advanced_opt=$selected_option_idx || break
           advancedOption="${advancedOptions[selected_advanced_opt]}"
           case "$advancedOption" in
             DNS)
@@ -870,7 +870,7 @@ configure() {
               dnsProviders+=(Custom)
               dnsDesc+=("User Defined")
               if menu dnsProviders bButtons dnsDesc "" "$selected_dns_idx"; then
-                selected_dns="${dnsProviders[selected]}"
+                selected_dns="${dnsProviders[selected_option_idx]}"
                 if [ "$selected_dns" == "Custom" ]; then
                   read -r -p "Primary IPv4 addresses: " -i "8.8.8.8" -e stAdd
                   read -r -p "Secondary IPv4 addresses: " -i "8.8.4.4" -e ndAdd
@@ -938,7 +938,7 @@ configure() {
               [ $selected_se_idx -eq 12 ] && { searchEngines+=($SearchEngine); domainNames+=($SearchURL); }
               searchEngines+=(Custom); domainNames+=("User Defined")
               if menu searchEngines bButtons domainNames "" "$selected_se_idx"; then
-                selected_se="${searchEngines[selected]}"
+                selected_se="${searchEngines[selected_option_idx]}"
                 if [ "$selected_se" == "Custom" ]; then
                   read -r -p "Search URL: " -i "https://www.google.com/search?q=" -e searchURL
                   read -r -p "Search Engine: " -i "Google" -e searchEngine
@@ -966,7 +966,7 @@ configure() {
                 *) selected_mem_lim=4 ;;
               esac
               if menu memOpts bButtons memDesc "" "$selected_mem_lim"; then
-                memOpt="${memOpts[selected]}"
+                memOpt="${memOpts[selected_option_idx]}"
                 case "$memOpt" in
                   Automatic)
                     [ -n "$JvmHeapSize" ] && jq 'del(.JvmHeapSize)' "$simplifyNextJson" > temp.json && mv temp.json "$simplifyNextJson"
@@ -1020,7 +1020,7 @@ configure() {
                 for ((i=0; i<${#jdks[@]}; i++)); do [ "${jdks[i]}" == "$jdk" ] && selected_jdk=$i; done
                 [ -z "$selected_jdk" ] && selected_jdk=0
                 if menu jdks bButtons "" "" "$selected_jdk"; then
-                  jdk="${jdks[selected]}"
+                  jdk="${jdks[selected_option_idx]}"
                   if [ $isAndroid == true ]; then
                     echo "selected: openjdk-$jdk"
                     pkgInstall "openjdk-$jdk"
@@ -1041,7 +1041,7 @@ configure() {
                 genPMCmd
                 installationOptions=("Install Package for *user" "Allow Downgrade with keeps App data (reboot required)" "Grant All Runtime/ Requested Permissions" "Installed as test-only app" "Disable Play Protect Package Verification" "Disable Verify Adb Installs" Installer "Reinstall (Replace/ Upgrade) Existing Installed Package" "Enable Version Roolback")
                 [ $Android -ge 14 ] && installationOptions+=("Bypass Low Target SDK Bolck")
-                menu installationOptions bButtons "" "" "$selected_install_opt" && selected_install_opt=$selected || break
+                menu installationOptions bButtons "" "" "$selected_install_opt" && selected_install_opt=$selected_option_idx || break
                 installationOption="${installationOptions[selected_install_opt]}"
                 case "$installationOption" in
                   "Install Package for *user")
@@ -1081,9 +1081,9 @@ configure() {
                     esac
                     installerPackages=("com.android.vending" "com.android.packageinstaller" "com.android.shell" "adb")
                     installerNames=(PlayStore PackageInstaller Shell ADB)
-                    if menu installerPackages bButtons installerNames "" "$selected_option"; then
-                      installer="${installerPackages[selected]}"
-                      config "Installer" "$installer"   
+                    if menu installerPackages bButtons installerNames "" "$selected_option_idx"; then
+                      installer="${installerPackages[selected_option_idx]}"
+                      config "Installer" "$installer"
                     fi
                     ;;
                   "Reinstall (Replace/ Upgrade) Existing Installed Package")
@@ -1106,7 +1106,7 @@ configure() {
         aboutOptions+=(GitHub Donate YouTube)
         selected_about_opt=0
         while true; do
-          menu aboutOptions bButtons "" "" "$selected_about_opt" && selected_about_opt=$selected || break
+          menu aboutOptions bButtons "" "" "$selected_about_opt" && selected_about_opt=$selected_option_idx || break
           aboutOption="${aboutOptions[selected_about_opt]}"
           case "$aboutOption" in
             "About Host")

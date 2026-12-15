@@ -50,16 +50,16 @@ if ! ls /sdcard/ 2>/dev/null | grep -E -q "^(Android|Download)"; then
 fi
 
 # --- Enabled allow-external-apps ---
-isOverwriteTermuxProp=0
+hasOverwrittenTermuxProp=false
 if [ $Android -eq 6 ] && [ ! -f "$HOME/.termux/termux.properties" ]; then
   mkdir -p "$HOME/.termux" && echo "allow-external-apps = true" > "$HOME/.termux/termux.properties"
-  isOverwriteTermuxProp=1
+  hasOverwrittenTermuxProp=true
   echo -e "$notice 'termux.properties' file has been created successfully & 'allow-external-apps = true' line has been add (enabled) in Termux \$HOME/.termux/termux.properties."
   termux-reload-settings
 elif [ $Android -eq 6 ] && [ -f "$HOME/.termux/termux.properties" ]; then
   if grep -q "^# allow-external-apps" "$HOME/.termux/termux.properties"; then
     sed -i '/allow-external-apps/s/# //' "$HOME/.termux/termux.properties"  # uncomment 'allow-external-apps = true' line
-    isOverwriteTermuxProp=1
+    hasOverwrittenTermuxProp=true
     echo -e "$notice 'allow-external-apps = true' line has been uncommented (enabled) in Termux \$HOME/.termux/termux.properties."
     termux-reload-settings
   fi
@@ -70,7 +70,7 @@ if [ $Android -ge 6 ]; then
     # termux-open utility can send an Android Intent from Termux to Android system to open apk package file in pm.
     # other Android applications also can be Access Termux app data (files).
     sed -i '/allow-external-apps/s/# //' "$HOME/.termux/termux.properties"  # uncomment 'allow-external-apps = true' line
-    isOverwriteTermuxProp=1
+    hasOverwrittenTermuxProp=true
     echo -e "$notice 'allow-external-apps = true' line has been uncommented (enabled) in Termux \$HOME/.termux/termux.properties."
     #if [ $Android -eq 7 ] || [ $Android -eq 6 ]; then
       termux-reload-settings  # reload (restart) Termux settings required for Android 6 after enabled allow-external-apps, also required for Android 7 due to 'Package installer has stopped' err
@@ -148,7 +148,7 @@ dependencies() {
   pkg update > /dev/null 2>&1 || apt update >/dev/null 2>&1  # It downloads latest package list with versions from Termux remote repository, then compares them to local (installed) pkg versions, and shows a list of what can be upgraded if they are different.
   outdatedPkg=$(apt list --upgradable 2>/dev/null)  # list of outdated pkg
   echo "$outdatedPkg" | grep -q "dpkg was interrupted" 2>/dev/null && { yes "N" | dpkg --configure -a; outdatedPkg=$(apt list --upgradable 2>/dev/null); }
-  
+
   pkgInstall "apt"  # apt update
   pkgInstall "dpkg"  # dpkg update
   pkgInstall "bash"  # bash update
@@ -233,7 +233,7 @@ if [ ! -f "$HOME/.shortcuts/simplifyx" ] || [ ! -f "$HOME/.termux/widget/dynamic
   fi
   # Create simplifyx shortcut
   if am start -n com.termux.widget/com.termux.widget.TermuxLaunchShortcutActivity > /dev/null 2>&1; then
-    [ -f "$filePath" ] && rm -f "$filePath"  # if Termux:Widget apk exist then remove it 
+    [ -f "$filePath" ] && rm -f "$filePath"  # if Termux:Widget apk exist then remove it
     echo -e "$notice Please wait few seconds! Creating simplifyx shortcut to access simplifyx from Launcher Widget."
     mkdir -p ~/.shortcuts  # create $HOME/.shortcuts dir if it not exist
     echo -e "#!/usr/bin/bash\nbash \$PREFIX/bin/simplifyx" > ~/.shortcuts/simplifyx  # create simplifyx shortcut script

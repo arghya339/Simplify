@@ -36,8 +36,8 @@ breadcrumbsMenu() {
       names=(); for ((i=0; i<${#htmlNames[@]}; i++)); do names+=("$(html2text <<< "${htmlNames[i]}")"); done
       links=($(jq -r '.[].link' <<< "$breadcrumbsMenuJson"))
       if menu names bButtons links; then
-        breadcrumbsMenuAppName="${names[selected]}"
-        breadcrumbsMenuAppLink="${links[selected]}"
+        breadcrumbsMenuAppName="${names[selected_option_idx]}"
+        breadcrumbsMenuAppLink="${links[selected_option_idx]}"
         echo "selected: $breadcrumbsMenuAppName"
       else
         breadcrumbsMenuAppName=$(jq <<< "$breadcrumbsMenuJson" | jq -r '.[] | select(.name | test("[()]") | not).name')
@@ -86,18 +86,18 @@ scrapeVersionsList() {
         [ $page -ne $lastPage ] && { availableVersions+=(Next); availableVersions+=(Last); }
         mapfile -t versionUrls < <(jq -r '.[] | .link' <<< "$latestUploadsJson")
         menu availableVersions bButtons versionUrls || break
-        if [ "${availableVersions[$selected]}" == "First" ]; then
+        if [ "${availableVersions[selected_option_idx]}" == "First" ]; then
           page=1
-        elif [ "${availableVersions[$selected]}" == "Prev" ]; then
+        elif [ "${availableVersions[selected_option_idx]}" == "Prev" ]; then
           ((page--))
-        elif [ "${availableVersions[$selected]}" == "Next" ]; then
+        elif [ "${availableVersions[selected_option_idx]}" == "Next" ]; then
           ((page++))
-        elif [ "${availableVersions[$selected]}" == "Last" ]; then
+        elif [ "${availableVersions[selected_option_idx]}" == "Last" ]; then
           page=$lastPage
         else
-          selectedVersion="${availableVersions[$selected]}"
+          selectedVersion="${availableVersions[selected_option_idx]}"
           selectedVersion="${selectedVersion%% (Recommended)}"
-          versionLink="${versionUrls[$selected]}"
+          versionLink="${versionUrls[selected_option_idx]}"
           echo -e "$info versionLink: ${Blue}$versionLink${Reset} of $selectedVersion"
           break
         fi
@@ -177,7 +177,7 @@ fetchVariant() {
       variantLinks+=("$link")
     done
     if menu variantList bButtons variantLinks; then
-      IFS=$'\t' read -r version vcode type arch os dpi link <<< "${variantsTableRow[selected]}"
+      IFS=$'\t' read -r version vcode type arch os dpi link <<< "${variantsTableRow[selected_option_idx]}"
       variantLink="$link"
       echo -e "$notice Selected Variant: \n$info versionCode: $vcode | Type: $type | Arch: $arch | OS: $os | DPI: $dpi | Link: ${Blue}$variantLink${Reset}"
     fi
@@ -243,7 +243,7 @@ downloadApp() {
   dlLink=$2
   filePath="${3}"
   fileName="$(basename "$filePath" 2>/dev/null)"
-  
+
   echo -e "$running Downloading ${Red}$fileName${Reset} from ${Blue}$dlLink${Reset}"
   while true; do
     if [ "$dlUtility" == "curl" ]; then
@@ -258,7 +258,7 @@ downloadApp() {
     fi
     [ $dlExitStatus -eq 0 ] && break || { echo -e "$bad ${Red}Download failed! retrying in 5 seconds..${Reset}"; sleep 5; }
   done
-  
+
   if [ $isMacOS == true ]; then
     sha256sum=$(shasum -a 256 "$filePath" | cut -d' ' -f1)  # perl-Digest-SHA
   else
@@ -296,9 +296,9 @@ fetchDownloadURL() {
         downloadButtonTypes+=("${types[i]} | ${sizes[i]}")
       done
       if menu downloadButtonTypes bButtons urls; then
-        fileType="${types[selected]}"
-        fileSize="${sizes[selected]}"
-        downloadButtonLink="${urls[selected]}"
+        fileType="${types[selected_option_idx]}"
+        fileSize="${sizes[selected_option_idx]}"
+        downloadButtonLink="${urls[selected_option_idx]}"
       fi
     else
       fileType=$(jq -r ".[0].type" <<< "$downloadPageJson")
@@ -323,7 +323,7 @@ fetchDownloadURL() {
       downloadButtonHtml=$(curl -sL ${dohArg[@]} -A "$USER_AGENT" -H "Referer: $variantLink" "$downloadButtonLink")  # Referer required
       if ! grep -q "_cf_chl_" <<< "$downloadButtonHtml"; then
         downloadLink=$(pup -p --charset UTF-8 'a:contains("here") attr{href}' <<< "$downloadButtonHtml" | head -1 2>/dev/null)
-          # https://www.apkmirror.com/wp-content/themes/APKMirror/download.php?id=XXXXXXX&key=XxX 
+          # https://www.apkmirror.com/wp-content/themes/APKMirror/download.php?id=XXXXXXX&key=XxX
           # https://www.androidpolice.com/2020/07/04/how-to-download-apps-without-the-play-store-and-why-apkmirror-is-the-best-place-to-get-them/
           # https://github.com/illogical-robot/apkmirror-public/issues
         if [ -n "$downloadLink" ]; then

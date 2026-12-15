@@ -62,7 +62,7 @@ simplifyNext="$HOME/.Simplify/Next"
 [ $isAndroid == true ] && SimplUsr="/sdcard/Simplify" || SimplUsr="$Download/Simplify"
 mkdir -p $simplifyNext $SimplUsr
 POST_INSTALL="$simplifyNext/POST_INSTALL"
-[ $isAndroid == true ] && mkdir -p $POST_INSTALL 
+[ $isAndroid == true ] && mkdir -p $POST_INSTALL
 simplifyNextJson="$simplifyNext/simplifyNext.json"
 eButtons=("<Select>" "<Exit>")
 bButtons=("<Select>" "<Back>")
@@ -76,7 +76,7 @@ config() {
   jsonFile="$3"
 
   [ -z "$jsonFile" ] && jsonFile="$simplifyNextJson"
-  
+
   [ ! -f "$jsonFile" ] && jq -n "{}" > "$jsonFile"
   jq --arg key "$key" --arg value "$value" '.[$key] = $value' "$jsonFile" > temp.json && mv temp.json "$jsonFile"
 }
@@ -87,7 +87,7 @@ dl() {
   filePath=$3
   fileName=$(basename $filePath 2>/dev/null)
   dirPath=$(dirname "$filePath" 2>/dev/null)
-  
+
   echo -e "$running Downloading ${Red}$fileName${Reset} from ${Blue}$dlUrl${Reset}"
   while true; do
     if [ "$dlUtility" == "curl" ]; then
@@ -104,7 +104,7 @@ dl() {
   done
 }
 
-scripts+=(preferences art symbol ghAuth fetchAssets dlGitHub fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector managePatches editOptions editOptionsJson buildPatchCmd importExportSelection patchedApps dlPatchedApps)
+scripts+=(preferences art symbol ghAuth fetchAssets dlGitHub fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector toggleMenu managePatches editOptions editOptionsJson buildPatchCmd importExportSelection patchedApps dlPatchedApps)
 run() {
   if [ $isAndroid == true ]; then
     [ ! -f "$PREFIX/bin/simplifyx" ] && ln -s ~/.simplifyx.sh $PREFIX/bin/simplifyx
@@ -114,7 +114,7 @@ run() {
     [ ! -f "/usr/local/bin/simplifyx" ] && sudo ln -s $HOME/.simplifyx.sh /usr/local/bin/simplifyx
   fi
   [ ! -x $HOME/.simplifyx.sh ] && chmod +x $HOME/.simplifyx.sh
-  
+
   [ $isAndroid == true ] && source $simplifyNext/apkInstall.sh
   for ((c=0; c<${#scripts[@]}; c++)); do
     script="${scripts[c]}"
@@ -136,14 +136,14 @@ updates() {
     [ ! -f "/usr/local/bin/simplifyx" ] && sudo ln -s $HOME/.simplifyx.sh /usr/local/bin/simplifyx
   fi
   [ ! -x $HOME/.simplifyx.sh ] && chmod +x $HOME/.simplifyx.sh
-  
+
   [ $isAndroid == true ] && { curl -sL -o "$simplifyNext/apkInstall.sh" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/main/Termux/apkInstall.sh" && source $simplifyNext/apkInstall.sh; }
   for ((c=0; c<${#scripts[@]}; c++)); do
     script="${scripts[c]}"
     curl -sL -o "$simplifyNext/$script.sh" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/next/bash/$script.sh"
     source $simplifyNext/$script.sh
   done
-  
+
   curl -sL -o "$simplifyNext/apkMount.sh" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/main/Termux/apkMount.sh"
   [ ! -f "$simplifyNext/done.mp3" ] && curl -sL -o "$simplifyNext/done.mp3" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/next/.res/raw/done.mp3"
   [ ! -f "$simplifyNext/error.mp3" ] && curl -sL -o "$simplifyNext/error.mp3" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/next/.res/raw/error.mp3"
@@ -193,8 +193,8 @@ while true; do
   patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
   sources+=("Add Sources" Apps "Download Patched Apps" Settings); patches+=("Add Custom Patches Sources" "Manage Patched Apps" "Download Patched Apps" "SimplifyNext Settings")
   if menu sources eButtons patches "" "$selected_src"; then
-    selected_src=$selected
-    source="${sources[selected]}"
+    selected_src=$selected_option_idx
+    source="${sources[selected_src]}"
     echo "selected: $source"
     if [ "$source" == "Settings" ]; then
       configure
@@ -208,15 +208,15 @@ while true; do
       displayName=$(sed 's/ /-/g' <<< "$displayName")
       cliVersions=(cliv6 cliv5 cliv4 cliv3 cliv2); cliSources=("MorpheApp/morphe-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli-arsclib")
       if menu cliVersions bButtons cliSources; then
-        cliSource="${cliSources[selected]}"
-        cliVersion="${cliVersions[selected]}"
+        cliSource="${cliSources[selected_option_idx]}"
+        cliVersion="${cliVersions[selected_option_idx]}"
         cliVersion="${cliVersion: -1}"
       fi
       if [ $cliVersion -ge 5 ]; then
         owners=(custom)
         checkInternet && owners+=($(curl -sL ${ghAuthH} "https://api.github.com/repos/arghya339/ReVanced-Patch-Bundles/contents/patch-bundles?ref=bundles" | jq -r '.[].name | sub("-patch-bundles$"; "")'))
         if menu owners bButtons; then
-          owner="${owners[selected]}"
+          owner="${owners[selected_option_idx]}"
           case "$owner" in
             custom)
               [ $cliVersion -eq 6 ] && patchesList="https://raw.githubusercontent.com/${patchesSource}/refs/heads/main/patches-list.json" || patchesList="https://api.revanced.app/v4/patches/list"
@@ -288,7 +288,7 @@ EOF
       selected_src_opt=0
       while true; do
         if menu sourceOptions bButtons "" "" "$selected_src_opt"; then
-          selected_src_opt=$selected
+          selected_src_opt=$selected_option_idx
           sourceOption="${sourceOptions[selected_src_opt]}"
           case "$sourceOption" in
             "View Changelog") glow $sourceDir/CHANGELOG.md ;;
@@ -301,7 +301,7 @@ EOF
               selected_pkg=0
               while true; do
                 if menu names bButtons packages "" $selected_pkg; then
-                  selected_pkg=$selected
+                  selected_pkg=$selected_option_idx
                   package="${packages[selected_pkg]}"
                   appName="${names[selected_pkg]}"
                   link="${links[selected_pkg]}"
@@ -418,4 +418,3 @@ EOF
     fi
   fi
 done
-
