@@ -76,6 +76,7 @@
 * **🔔 Ongoing Patching Notifications:** Patching takes time; stay updated with background notifications, distinct audio tones upon success or failure, and an automatic copy of the patch log to your clipboard if it fails.
 * **🦉 View Applied Patches:** See all patches currently applied to installed apps.
 * **🐛 Capture Patched App Runtime Logs:** Capture real-time logs from your phone after a patched app crashes or misbehaves for easier debugging.
+* **🔗 Configure app supported web links:** Specify which URLs your patched app can open or handle, so links route to your patched app only when supported.
 * **🚀 Launcher Shortcuts:** Quick access to SimplifyNext from your home screen using simplifyx launcher shortcuts.
 * **🦾 Perform Operations:** Execute install, uninstall, mount, unmount, delete operations.
 * **➕ Custom Sources:** Add custom patches repositories.

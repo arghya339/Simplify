@@ -7,8 +7,8 @@ shopt -s extglob
 toggleMenu() {
   local -n menu_items=$1
   local -n items_states=$2
-  local -n menu_1st_desc=$3
-  local -n menu_2nd_desc=$4
+  [ -n $3 ] && local -n menu_1st_desc=$3 || declare -A menu_1st_desc=()
+  [ -n $4 ] && local -n menu_2nd_desc=$4 || declare -A menu_2nd_desc=()
   local -n selected_items=$5
   hl_item=${6:-0}
   local -n first_and_last_menu_buttons=$7
@@ -75,7 +75,7 @@ toggleMenu() {
     done
     echo -e "\n$buttons_row"
 
-    [ ${#selectedItems[@]} -le 1 ] && echo -e "\nSelected: ${#selectedItems[@]} item" || echo -e "\nSelected: ${#selectedItems[@]} items"
+    [ ${#selected_items[@]} -le 1 ] && echo -e "\nSelected: ${#selected_items[@]} item" || echo -e "\nSelected: ${#selected_items[@]} items"
 
     current_page_items=$((end_index - start_index + 1))
     previous_page_items=$((current_page * items_per_page))
@@ -83,9 +83,9 @@ toggleMenu() {
 
     [ ${#menu_items[@]} -gt $items_per_page ] && echo "Page $((current_page + 1))/$total_pages"
 
-    hl_item_name="${menu_items[$hl_item]}"
-    [ -n "${menu_2nd_desc[$hl_item_name]}" ] && echo "${menu_2nd_desc[$hl_item_name]}"
-    ([ -n "${menu_1st_desc[$hl_item_name]}" ] && [ "${menu_1st_desc[$hl_item_name]}" != "null" ]) && echo -ne "ⓘ ${menu_1st_desc[$hl_item_name]}"
+    hl_item_name="${menu_items[hl_item]}"
+    [ -n "${menu_2nd_desc["$hl_item_name"]}" ] && echo "${menu_2nd_desc["$hl_item_name"]}"
+    ([ -n "${menu_1st_desc["$hl_item_name"]}" ] && [ "${menu_1st_desc["$hl_item_name"]}" != "null" ]) && echo -ne "ⓘ ${menu_1st_desc["$hl_item_name"]}"
   }
 
   printf '\033[?25l'

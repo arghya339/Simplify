@@ -189,7 +189,11 @@ viewPatchedApps() {
           echo "Please Wait!!"
           actions=("Applied Patches" "Repatch")
           if { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && { [ $su == true ] || rish -c "id" &>/dev/null || adb -s $(adb devices 2>/dev/null | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null; }; }; then
-            [ $installed == true ] && actions+=(Open)
+            [ $installed == true ] && actions+=("Open app")
+          fi
+          [ "$installed" = true ] && [ "$isAndroid" = true ] && [ "$su" = false ] && [ "$rish" = false ] && [ "$adb" = false ] && actions+=("Open app supported web links settings")
+          if [ $installed == true ] || [ $mounted == true ]; then
+            { [ $isAndroid == false ] && [ -n "$serial" ]; } || { [ $isAndroid == true ] && ( [ $su == true ] || [ $rish == true ] || [ $adb == true ] ); } && actions+=("Configure supported web links")
           fi
           ([ $isAndroid == true ] && [ "$patched" != "null" ]) && actions+=(Share)
           [[ "$patched" != "null" && "$installed" == false && ($isAndroid == true || -n "$serial") ]] && actions+=(Install)
@@ -208,9 +212,69 @@ viewPatchedApps() {
             action="${actions[selected_action]}"
             case "$action" in
               Share) termux-open --send "$patched" ;;
-              Open)
+              "Open app")
                 [ $mounted == true ] && package="$spackage" || package="$ppackage"
                 shellCmd "monkey -p $package -c android.intent.category.LAUNCHER 1" &>/dev/null
+                ;;
+              "Open app supported web links settings") am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d "package:${ppackage}" &>/dev/null ;;
+              "Configure supported web links")
+                [ $mounted == true ] && package="$spackage" || package="$ppackage"
+                config_opt=("Enable all" "Disable all" "Manage web links" "Open links settings")
+                [ -z $selected_config_opt_idx ] && selected_config_opt_idx=0
+                if menu config_opt bButtons "" "" $selected_config_opt_idx; then
+                  selected_config_opt_idx=$selected_option_idx
+                  case "${config_opt[selected_config_opt_idx]}" in
+                    "Enable all")
+                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
+                      grep -q "Verification link handling allowed: false" <<< "$shellCmdOut" && shellCmd "pm set-app-links-allowed --user 0 --package $package true"
+                      disabledWebLinks=($(awk '/Disabled:/{flag=1; next} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
+                      unset shellCmdOut
+                      disabled_web_links="${disabledWebLinks[@]}"
+                      shellCmd "pm set-app-links-user-selection --user 0 --package $package true $disabled_web_links"
+                      ;;
+                    "Disable all")
+                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
+                      grep -q "Verification link handling allowed: true" <<< "$shellCmdOut" && shellCmd "pm set-app-links-allowed --user 0 --package $package false"
+                      enabledWebLinks=($(awk '/Enabled:/{flag=1; next} /Disabled:/{flag=0} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
+                      unset shellCmdOut
+                      enabled_web_links="${enabledWebLinks[@]}"
+                      shellCmd "pm set-app-links-user-selection --user 0 --package $package false $enabled_web_links"
+                      ;;
+                    "Manage web links")
+                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
+                      webLinks=($(awk '/Domain verification state:/{d=1;next} d&&/^[[:space:]]*User [0-9]+:/{d=0} d&&NF{gsub(/:$/,"",$1);print $1;next} /^[[:space:]]*(Enabled|Disabled):/{l=1;next} l&&/^[[:space:]]+[A-Za-z0-9*.-]+/{print $1;next} {l=0}' <<< "$shellCmdOut" | xargs))
+                      enabledWebLinks=($(awk '/Enabled:/{flag=1; next} /Disabled:/{flag=0} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
+                      unset shellCmdOut
+                      declare -gA linksStates
+                      for ((i=0; i<${#webLinks[@]}; i++)); do
+                        webLink="${webLinks[i]}"
+                        grep -q "$webLink" <<< "${enabledWebLinks[@]}" && linkState=1 || linkState=0
+                        linksStates["$webLink"]=$linkState
+                      done
+                      declare -A defaultLinksStates
+                      for key in "${!linksStates[@]}"; do
+                        defaultLinksStates["$key"]=${linksStates["$key"]}
+                      done
+                      if toggleMenu webLinks linksStates; then
+                        for ((i=0; i<${#webLinks[@]}; i++)); do
+                          webLink="${webLinks[i]}"
+                          selectionState="${linksStates["$webLink"]}"
+                          defaultState="${defaultLinksStates["$webLink"]}"
+                          [ "$selectionState" -eq "$defaultState" ] && continue
+                          [ $selectionState -eq 1 ] && linkStateBool=true || linkStateBool=false
+                          shellCmd "pm set-app-links-user-selection --user 0 --package $package $linkStateBool $webLink"
+                        done
+                      fi
+                      ;;
+                    "Open links settings")
+                      if [ $isAndroid == true ]; then
+                        am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d "package:${package}" &>/dev/null
+                      else
+                        shellCmd "am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d \"package:${package}\"" &>/dev/null
+                      fi
+                      ;;
+                  esac
+                fi
                 ;;
               Repatch)
                 cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)

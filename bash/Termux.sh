@@ -115,6 +115,9 @@ if [ "$(getprop ro.product.manufacturer)" == "Genymobile" ] && [ ! -f "$PREFIX/b
   curl -sL -o "$PREFIX/bin/adb" "https://raw.githubusercontent.com/rendiix/termux-adb-fastboot/refs/heads/master/binary/${cpuAbi}/bin/adb" && chmod +x $PREFIX/bin/adb
 fi
 
+rish -c "id" &>/dev/null && rish=true || rish=false
+adb -s $(adb devices 2>/dev/null | grep "device$" | awk '{print $1}' | tail -1) shell "id" &>/dev/null && adb=true || adb=false
+
 pkgUpdate() {
   pkg=$1
   if echo "$outdatedPkg" | grep -q "^$pkg/" 2>/dev/null; then
