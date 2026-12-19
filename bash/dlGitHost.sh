@@ -12,7 +12,12 @@ dlgh() {
   #reposJson=$(curl -sL ${ghAuthH} "https://api.github.com/repos/${repositorySlug}")
   #parentName=$(jq -r '.parent.name' <<< "$reposJson")
   #templateRepository=$(jq -r '.template_repository.name' <<< "$reposJson")
-  patchesList=($(jq -r '.[].patches' $simplifyNext/sources.json))
+  patchesRepoList=($(jq -r '.[].patches' $simplifyNext/sources.json))
+  patchesList=
+  for patchesRepo in "${patchesRepoList[@]}"; do
+    woProt="${patchesRepo#*://}"; patchesRepoSlug="${woProt#*/}"
+    patchesList+=("$patchesRepoSlug")
+  done
   printf '%s\n' "${patchesList[@]}" | grep -q "^$repositorySlug$" && isPatchesRepo=true || isPatchesRepo=false
   if [ "$preReleases" == "false" ]; then
     ghApiUrl="https://api.github.com/repos/${repositorySlug}/releases/latest"

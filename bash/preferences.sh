@@ -7,7 +7,8 @@ isRipDpi=true  # RipDpi: options: true / false | it's delete dpi from patched ap
 isRipLib=true  # RipLib: options: true / false | it's delete lib dir from patched apk file except device specific arch lib by default
 isContinueOnError=false
 
-isPrintArt=true
+isEnableStartupAnimation=true
+isStartupAnimationDuration="3.0"
 
 isDns="Cloudflare"
 
@@ -38,8 +39,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError EnableStartupAnimation StartupAnimationDuration DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isEnableStartupAnimation" "$isStartupAnimationDuration" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -56,10 +57,13 @@ reloadConfig() {
   RipLib="$(jq -r '.RipLib' "$simplifyNextJson" 2>/dev/null)"
   ContinueOnError=$(jq -r '.ContinueOnError' "$simplifyNextJson" 2>/dev/null)
 
-  printArt="$(jq -r '.printArt' "$simplifyNextJson" 2>/dev/null)"
+  EnableStartupAnimation=$(jq -r '.EnableStartupAnimation' "$simplifyNextJson" 2>/dev/null)
+  StartupAnimationDuration=$(jq -r '.StartupAnimationDuration' "$simplifyNextJson" 2>/dev/null)
 
   AutoUpdatesScript="$(jq -r '.AutoUpdatesScript' "$simplifyNextJson" 2>/dev/null)"
   AutoUpdatesDependencies="$(jq -r '.AutoUpdatesDependencies' "$simplifyNextJson" 2>/dev/null)"
+
+  AutoUpdateAPKEditor=$(jq -r '.AutoUpdateAPKEditor' "$simplifyNextJson" 2>/dev/null)
 
   EnableOptionalFeatures=$(jq -r '.EnableOptionalFeatures' "$simplifyNextJson" 2>/dev/null)
 
@@ -216,6 +220,7 @@ ripLibGen() {
     all_arch="arm64-v8a armeabi-v7a x86_64 x86"
     ripLib=""
     stripLibs="--striplibs=$cpuAbi"
+    keepLib="--abi=$cpuAbi"
     for current_arch in $all_arch; do
       if [ "$current_arch" != "$cpuAbi" ]; then
         if [ -z "$ripLib" ]; then
@@ -226,8 +231,7 @@ ripLibGen() {
       fi
     done
   else
-    ripLib=""
-    stripLibs=""
+    ripLib=""; stripLibs=""; keepLib=""
   fi
 }; ripLibGen
 
@@ -297,7 +301,7 @@ systemInfo() {
 hostInfo() {
   if [ $isMacOS == true ]; then
     echo "Model Identifier : $(system_profiler SPHardwareDataType | grep "Model Identifier" | awk -F: '{print $2}' | xargs)"
-    echo "Product          : $(sw_vers -productName) $(sw_vers -ProductVersion)"
+    echo "Product          : $(sw_vers -productName) ${codename} $(sw_vers -ProductVersion)"
     echo "BuildVersion     : $(sw_vers -BuildVersion)"
     echo "Kernel           : $(uname -s) $(uname -r)"
     echo "Architecture     : $(uname -m)"
@@ -354,11 +358,11 @@ genBuildVersionCode() {
 deviceInfo() {
   genBuildVersionCode
   if [ $isAndroid == true ]; then
-    echo "Model          : $(getprop ro.product.model)"
+    echo "Model          : $(getprop ro.product.manufacturer) $(getprop ro.product.model)"
     echo "Android Version: $(getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(getprop ro.build.fingerprint)"
     echo "Kernel         : $(uname -s) $(uname -n) $(uname -r)"
-    echo "Supported Archs: $(getprop ro.product.cpu.abilist)"
+    #echo "Supported Archs: $(getprop ro.product.cpu.abilist)"
     echo "Arch           : $cpuAbi"
     echo "Locale         : $locale"
     echo "DPI            : $lcd_dpi ($density)"
@@ -371,11 +375,11 @@ deviceInfo() {
     echo "CPU Core       : $(nproc --all)"
     getprop ro.hardware | grep -q -E "ranchu|goldfish|blue_stacks|waydroid|vbox" && echo "isEmulator     : true" || echo "isEmulator     : false"
   elif [ -n "$serial" ]; then
-    echo "Model          : $(adb -s $serial shell getprop ro.product.model)"
+    echo "Model          : $(adb -s $serial shell getprop ro.product.manufacturer) $(adb -s $serial shell getprop ro.product.model)"
     echo "Android Version: $(adb -s $serial shell getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(adb -s $serial shell getprop ro.build.fingerprint)"
     echo "Kernel         : $(adb -s $serial shell uname -s) $(adb -s $serial shell uname -n) $(adb -s $serial shell uname -r)"
-    echo "Supported Archs: $(adb -s $serial shell getprop ro.product.cpu.abilist)"
+    #echo "Supported Archs: $(adb -s $serial shell getprop ro.product.cpu.abilist)"
     echo "Arch           : $cpuAbi"
     echo "Locale         : $locale"
     echo "DPI            : $lcd_dpi ($density)"
@@ -403,7 +407,8 @@ configure() {
     configureOption="${configureOptions[selected_setting]}"
     case "$configureOption" in
       Customize)
-        customizeOptions=("Highlighted Button Symbol" "Toggle Symbol" "Secure Symbol" "Show Script Branding On Launch")
+        customizeOptions=("Highlighted Button Symbol" "Toggle Symbol" "Secure Symbol" "Enable Startup Animation")
+        [ $EnableStartupAnimation == true ] && customizeOptions+=("Startup Animation Duration")
         selected_customize_opt=0
         while true; do
           menu customizeOptions bButtons "" "" "$selected_customize_opt" && selected_customize_opt=$selected_option_idx || break
@@ -478,9 +483,30 @@ configure() {
                 config "SecureSymbol" "$SecureSymbol"
               fi
               ;;
-            "Show Script Branding On Launch")
-              confirmPrompt "Show simplifyNext branding on launch" tfButtons "$printArt" && printArt=true || printArt=false
-              config "printArt" "$printArt"
+            "Enable Startup Animation")
+              confirmPrompt "Enable Startup Animation" tfButtons "$EnableStartupAnimation" && EnableStartupAnimation=true || EnableStartupAnimation=false
+              config "EnableStartupAnimation" "$EnableStartupAnimation"
+              ;;
+            "Startup Animation Duration")
+              case "$StartupAnimationDuration" in
+                "0.5") selected_duration_idx=0 ;;
+                "1.0") selected_duration_idx=1 ;;
+                "1.5") selected_duration_idx=2 ;;
+                "2.0") selected_duration_idx=3 ;;
+                "2.5") selected_duration_idx=4 ;;
+                "3.0") selected_duration_idx=5 ;;
+                "3.5") selected_duration_idx=6 ;;
+                "4.0") selected_duration_idx=7 ;;
+                "4.5") selected_duration_idx=8 ;;
+                "5.0") selected_duration_idx=9 ;;
+              esac
+              durations=("0.5s" "1.0s" "1.5s" "2.0s" "2.5s" "3.0s" "3.5s" "4.0s" "4.5s" "5.0s")
+              if menu durations bButtons "" "" $selected_duration_idx; then
+                selected_duration_idx=$selected_option_idx
+                selected_duration_str="${durations[selected_duration_idx]}"
+                StartupAnimationDuration="${selected_duration_str%s}"
+                config "StartupAnimationDuration" "$StartupAnimationDuration"
+              fi
               ;;
           esac
           source $simplifyNext/symbol.sh
@@ -565,11 +591,22 @@ configure() {
               ;;
             "Delete CLI")
               while true; do
-                clis=($(basename -a "$simplifyNext"/[0-9] 2>/dev/null))
-                if [ ${#clis[@]} -gt 0 ]; then
-                  menu clis bButtons || break
-                  cliv=${clis[selected_option_idx]}
-                  rm -rf "$simplifyNext/$cliv"
+                clis=($(jq -r '.[].cli' $simplifyNext/sources.json))
+                clivs=($(jq -r '.[].cliv' $simplifyNext/sources.json))
+                loc_clis=(); loc_clis_dir=()
+                for ((i=0; i<${#clis[@]}; i++)); do
+                  cli="${clis[i]}"; cliv="${clivs[i]}"
+                  [ "$cliv" != "null" ] && { _cliv="-$cliv"; loc_cli="${cli}$_cliv"; } || loc_cli="$cli"
+                  grep -q "$loc_cli" <<< "${loc_clis[@]}" && continue
+                  cliDir="$simplifyNext/${cli/\//-}"
+                  [ "$cliv" != "null" ] && cliDir+="$_cliv"
+                  [ -d $cliDir ] && { loc_clis+=("$loc_cli"); loc_clis_dir+=("$cliDir"); }
+                done
+                if [ ${#loc_clis[@]} -gt 0 ]; then
+                  unset selected_option_idx
+                  menu loc_clis bButtons loc_clis_dir || break
+                  loc_cli_dir="${loc_clis_dir[selected_option_idx]}"
+                  rm -rf "$loc_cli_dir"; sleep 0.1
                 else
                   break
                 fi
@@ -581,13 +618,13 @@ configure() {
                 existsSources=()
                 for source in "${sources[@]}"; do
                   if [ -d "$simplifyNext/$source" ]; then
-                    [ -n "$(find "$simplifyNext/$source" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' \) -print -quit)" ] && existsSources+=($source)
+                    [ -n "$(find "$simplifyNext/$source" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' -o -name '*-patches.reseam' \) -print -quit)" ] && existsSources+=($source)
                   fi
                 done
                 if [ ${#existsSources[@]} -gt 0 ]; then
                   menu existsSources bButtons || break
                   existsSource="${existsSources[selected_option_idx]}"
-                  find "$simplifyNext/$existsSource" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' \) -delete
+                  find "$simplifyNext/$existsSource" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' -o -name '*-patches.reseam' \) -delete
                   sleep 0.5
                 else
                   break
@@ -615,9 +652,10 @@ configure() {
               ;;
             "Delete MicroG")
               microgs=()
-              [ -d "$SimplUsr/ReVanced-GmsCore" ] && microgs+=("ReVanced/GmsCore")
-              [ -d "$SimplUsr/YT-Advanced-GmsCore" ] && microgs+=("YT-Advanced/GmsCore")
+              [ -d "$SimplUsr/fromhgbwithluv-GmsCore" ] && microgs+=("fromhgbwithluv/GmsCore")
               [ -d "$SimplUsr/inotia00-VancedMicroG" ] && microgs+=("inotia00/VancedMicroG")
+              [ -d "$SimplUsr/ReVanced-GmsCore" ] && microgs+=("ReVanced/GmsCore")
+              [ -d "$SimplUsr/Reseam-gmscore" ] && microgs+=("Reseam/gmscore")
               [ -d "$SimplUsr/MorpheApp-MicroG-RE" ] && microgs+=("MorpheApp/MicroG-RE")
               if [ ${#microgs[@]} -gt 0 ]; then
                 if menu microgs bButtons; then
@@ -696,6 +734,7 @@ configure() {
                           [ $isDebian == true ] && { aptRemove "adb"; aptRemove "aapt"; }
                           [ $isArchLinux == true ] && yay -R android-sdk-build-tools --noconfirm
                           ([ $isFedora == true ] || [ $isOpenSUSE == true ] || [ $isAlpine == true ]) && rm -rf "$HOME/Android/Sdk/cmdline-tools/latest"
+                          if [ $isMacOS == true ]; then rmLimaVm; elif [ $isAndroid == true ]; then rmProotDistro; fi
                         ;;
                       esac
                       printf '\033[2J\033[3J\033[H'
@@ -818,8 +857,10 @@ configure() {
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
                 source="${sources[selected_option_idx]}"
+                cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
-                clivDir="$simplifyNext/$cliv"
+                cliDir="$simplifyNext/${cli/\//-}"
+                [ "$cliv" != "null" ] && cliDir+="-$cliv"
                 sourceDir="$simplifyNext/$source"
                 findAssets
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset only patch selection of “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
@@ -831,8 +872,10 @@ configure() {
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
                 source="${sources[selected_option_idx]}"
+                cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
-                clivDir="$simplifyNext/$cliv"
+                cliDir="$simplifyNext/${cli/\//-}"
+                [ "$cliv" != "null" ] && cliDir+="-$cliv"
                 sourceDir="$simplifyNext/$source"
                 findAssets
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset only patch options of “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
@@ -1114,8 +1157,8 @@ configure() {
               echo "Made with ❤️  in India"
               #echo "Script Version   : $localVersion"  # YYYYMMDDHHMM
               echo "Script Version   : ${localVersion:0:4} ${localVersion:4:2} ${localVersion:6:2} ${localVersion:8:2} ${localVersion:10:2}"  # YYYY MM DD HH MM
-              echo "Bash             : $(bash --version | head -1 | awk '{print $4}')"
-              echo "Java             : $(java --version | head -1 | awk '{print $2}')"
+              echo "Bash Version     : $(bash --version | head -1 | awk '{print $4}')"
+              echo "Java Version     : $(java --version | head -1 | awk '{print $2}')"
               hostInfo
               echo; read -p "Press Enter to continue..."; printf '\033[?25h'
               ;;
@@ -1125,8 +1168,8 @@ configure() {
               #echo "Script Version : $localVersion"  # YYYYMMDDHHMM
               echo "Script Version : ${localVersion:0:4} ${localVersion:4:2} ${localVersion:6:2} ${localVersion:8:2} ${localVersion:10:2}"  # YYYY MM DD HH MM
               [ $isAndroid == true ] && echo "TERMUX_VERSION : $TERMUX_VERSION"
-              echo "Bash           : $(bash --version | head -1 | awk '{print $4}')"
-              echo "Java           : $(java --version | head -1 | awk '{print $2}')"
+              echo "Bash Version   : $(bash --version | head -1 | awk '{print $4}')"
+              echo "Java Version   : $(java --version | head -1 | awk '{print $2}')"
               deviceInfo
               [ -n "$serial" ] && echo "Serial         : $serial"
               echo; read -p "Press Enter to continue..."; printf '\033[?25h'

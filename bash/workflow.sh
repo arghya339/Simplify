@@ -11,14 +11,14 @@ patchingWorkflow() {
     menu APKSources bButtons && APKSource="${APKSources[selected_option_idx]}" || return 1
     case "$APKSource" in
       APKMirror)
-        if [ "$cli" == "MorpheApp/morphe-cli" ] || [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
+        if [ "$cli" == "Reseam/reseam" ] || [ "$cli" == "MorpheApp/morphe-desktop" ] || [ "$cli" == "inotia00/revanced-cli" ] || [ "$cli" == "ReVanced/revanced-cli" ]; then
           mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.vtargets // [] | map(.version | select(. != null)) | reverse[])' "$sourceDir/apps.json")
         else
           mapfile -t versions < <(jq -r --arg pkg "$package" '.[] | select(.package == $pkg) | (.vtargets // [])[]?.version | select(. != null)' "$sourceDir/apps.json")
         fi
         menu versions bButtons || return 1
         version="${versions[selected_option_idx]}"
-        if [ "$cli" == "MorpheApp/morphe-cli" ] && [ -n "$version" ]; then
+        if [ "$cli" == "MorpheApp/morphe-desktop" ] && [ -n "$version" ]; then
           ARCH="${cpuAbi^^}"
           versionCode=$(jq -r --arg pkg "$package" --arg ver "$version" --arg arch "${ARCH//-/_}" '.[] | select(.package == $pkg) | (.vtargets // [])[] | select(type == "object" and .version == $ver) | (.versionCodes[$arch]? // empty)' "$sourceDir/apps.json")
         fi
@@ -36,21 +36,22 @@ patchingWorkflow() {
         ;;
       Installed) installedAppPicker $package "$appName" ;;
     esac
+    sleep 0.1
     [ -n "$filePath" ] && stockAPK="$filePath"
   if [ -f "$stockAPK" ]; then
     patchedAppsFilenameFormat="$appName-${source}_v$version-$patchesVersion"
     patchedAPK="$SimplUsr/$patchedAppsFilenameFormat.apk"
     patcherLog="$SimplUsr/$patchedAppsFilenameFormat.txt"
     managePatches || return 1
-    [ $cliv -ge 5 ] && { editOptions || return 1; } || { editOptionsJson || return 1; }
+    [ "$cliv" == "null" ] && { editOptions || return 1; } || { editOptionsJson || return 1; }
     buildPatchCmd
       assetsInfo() {
         echo "CLI Source          : $cli"
         echo "Patches Source      : $patches"
-        [ $cliv -lt 5 ] && echo "Integrations Source : $integrations"
+        [ "$cliv" != "null" ] && echo "Integrations Source : $integrations"
         echo "CLI Version         : $cliVersion"
         echo "Patches Version     : $patchesVersion"
-        [ $cliv -lt 5 ] && echo "Integrations Version: $integrationsVersion"
+        [ "$cliv" != "null" ] && echo "Integrations Version: $integrationsVersion"
         echo "App Name            : $appName"
         echo "Package Name        : $package"
         echo "App Version         : $version($versionCode)"
@@ -70,13 +71,12 @@ patchingWorkflow() {
       echo "-------------------Assets------------------" >> "$patcherLog"
       assetsInfo >> "$patcherLog"
       echo "-----------------Patcher Args----------------" >> "$patcherLog"
-      for Cmd in "${patchCmd[@]}"; do
-        [[ $Cmd == *" "* ]] && echo -n "\"$Cmd\" " >> "$patcherLog" || echo -n "$Cmd " >> "$patcherLog"
+      for arg in "${ptchrArgs[@]}"; do
+        [[ $arg == *" "* ]] && echo -n "\"$arg\" " >> "$patcherLog" || echo -n "$arg " >> "$patcherLog"
       done
-      echo >> "$patcherLog"
       echo -e "$running Patching $appName.."
       [ $isAndroid == true ] && termux-wake-lock
-      echo "-----------------Patcher Log-----------------" >> "$patcherLog"
+      echo -e "\n-----------------Patcher Log-----------------" >> "$patcherLog"
       if [ $EnableOptionalFeatures == true ]; then
         if [ "$cli" == "MorpheApp/morphe-cli" ]; then
           tasks=("Deleting existing temporary files directory" "Decoding all resources" "Executing patches" "Compiling patched dex files" "Compiling modified resources" "Aligning APK" "Signing APK" "Purging temporary files" "Purged resource cache directory")
@@ -107,7 +107,7 @@ patchingWorkflow() {
         done & OngoingPatchingNotifyTasks=$!
       fi
       time_now=$(date +%s)
-      "${patchCmd[@]}" 2>&1 | tee -a "$patcherLog"
+      "${ptchrArgs[@]}" 2>&1 | tee -a "$patcherLog"
       if [ $EnableOptionalFeatures == true ]; then
         ([ $isAndroid == true ] && [ $foundTermuxAPI == true ]) && termux-notification-remove "patching_task"
         kill $OngoingPatchingNotifyTasks
@@ -127,6 +127,9 @@ patchingWorkflow() {
       [ "$source" == "RVX-ARSCLib" ] && { mv $SimplUsr/base.apk $patchedAPK; rm -f $SimplUsr/revanced.keystore; }
       rm -f "$SimplUsr/$patchedAppsFilenameFormat.keystore"
       rm -f "$SimplUsr/$patchedAppsFilenameFormat-options.json"
+      if [ "$cli" == "Reseam/reseam" ] && [ $isMacOS == true ]; then
+        limactl cp "ubuntu:\"$simplGuest/$(basename "$patchedAPK")\"" "$patchedAPK" && limactl shell ubuntu -- rm -f "$simplGuest/$(basename "$patchedAPK")"
+      fi
       if [ -f "$patchedAPK" ]; then
         if [ $EnableOptionalFeatures == true ]; then
           if [ $isAndroid == true ] && [ $foundTermuxAPI == true ]; then
@@ -145,12 +148,16 @@ patchingWorkflow() {
         installed=false; mounted=false
         ([ $isAndroid == true ] || [ -n "$serial" ]) && opt=(Install)
         [ $su == true ] && opt+=(Mount)
+        ([ $isAndroid == true ] || [ -n "$serial" ]) && opt+=("Open links settings")
         [ $isAndroid == true ] && opt+=(Share)
         opt+=(OpenInFileMgr)
-        if menu opt bButtons; then
+        while true; do
+          if menu opt bButtons; then
             if [ "${opt[selected_option_idx]}" == "Install" ]; then
               installed=true
               [ $isAndroid == true ] && apkInstall "$patchedAPK" || adbInstall "$patchedAPK"
+            elif [ "${opt[selected_option_idx]}" == "Open links settings" ]; then
+              [ $isAndroid == true ] && am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d "package:${patchedPKG}" &>/dev/null || shellCmd "am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d \"package:${package}\"" &>/dev/null
             elif [ "${opt[selected_option_idx]}" == "Share" ]; then
               termux-open --send "$patchedAPK"
             elif [ "${opt[selected_option_idx]}" == "OpenInFileMgr" ]; then
@@ -192,7 +199,10 @@ patchingWorkflow() {
               fi
               echo "~~~~~~~~~~~~~~~~~~~~END~~~~~~~~~~~~~~~~~~~~" >> "$SimplUsr/mountLog.txt"
             fi
-        fi
+          else
+            break
+          fi
+        done
       else
         if [ $EnableOptionalFeatures == true ]; then
           if [ $isAndroid == true ] && [ $foundTermuxAPI == true ]; then

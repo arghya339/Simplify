@@ -16,7 +16,7 @@ fileSelector() {
   itemsList() {
     [[ "${currentPath: -1}" != "/" ]] && currentPath="$currentPath/"
     [ "$currentPath" != "$defaultPath/" ] && items=("../") || items=()
-    
+
     [ $hiddenState -eq 0 ] && { arg=; hiddenLabel="<showHidden>"; } || { arg="a"; hiddenLabel="<hideHidden>"; }
     apk_grep="grep -E '\.(apk|apks|xapk|apkm)$'"
     non_apk_grep="grep -vE '\.(apk|apks|xapk|apkm)$'"
@@ -36,7 +36,7 @@ fileSelector() {
     while IFS= read -r item; do
       items+=("$item")
     done < <(eval "$cmd")
-    
+
     [ "$currentPath" != "$defaultPath/" ] && { itemsInfo=(""); i=1; } || { itemsInfo=(); i=0; }
     for ((i=$i; i<${#items[@]}; i++)); do
       itemsInfo+=("$(ls -ldh "$currentPath${items[i]}" | awk '{print substr($1, 1, 10), $5, $6, $7, $8}')")
@@ -53,7 +53,7 @@ fileSelector() {
     [ $isMacOS == false ] && echo -n " [PGUP] [PGDN] [HOME]"
     echo -n " [ESC]"
     echo -e "\nSelect with [↵]\n"
-    
+
     end_index=$(( start_index + items_per_page - 1 ))
     [ $end_index -gt $totalItems ] && end_index=$totalItems
     for ((i = start_index; i <= end_index; i++)); do
@@ -65,12 +65,12 @@ fileSelector() {
         [ $i -le 9 ] && echo " $i. $item" || echo "$i. $item"
       fi
     done
-    
+
     visibleItemsCount=$((end_index - start_index + 1))
     for ((i=visibleItemsCount; i<${items_per_page}; i++)); do
-      echo 
+      echo
     done
-    
+
     echo
     for ((i=0; i<=${#buttons[@]}; i++)); do
       if [ $i -eq $selectedButton ]; then
@@ -79,7 +79,7 @@ fileSelector() {
         [ $i -eq 0 ] && echo -n "  ${buttons[$i]}" || echo -n "   ${buttons[$i]}"
       fi
     done
-    
+
     echo -e "\n\ntotalSize: $totalSize"
     displayPath="$currentPath"
     [[ "${displayPath: -1}" != "/" ]] && displayPath="$displayPath/"
@@ -331,21 +331,23 @@ fileSelector() {
                 echo -e "$notice Invalid file type! You must select an Java ARchive (*.jar)."
                 echo; read -p "Press Enter to continue..."
               fi
-            elif [ "$allowed" == "rvp" ] || [ "$allowed" == "mpp" ]; then
+            elif [ "$allowed" == "rvp" ] || [ "$allowed" == "mpp" ] || [ "$allowed" == "reseam" ]; then
               if [ "$ext" == "$allowed" ]; then
                 [[ "${currentPath: -1}" != "/" ]] && filePath="$currentPath/$selectedItemName" || filePath="$currentPath${selectedItemName}"
-                $java -jar $clivDir/*-cli-*-all.jar list-versions "$filePath"
-                confirmPrompt "Do you want to proceed with this patchBundles?" "ynButtons" && response=Yes || release=No
-                if [ "$response" == "Yes" ]; then
-                  echo "filePath: $filePath"
-                  printf '\033[?25h'
-                  return 0
-                  break
+                if [ "$ext" == "reseam" ]; then
+                  echo
                 else
-                  unset filePath
+                  $java -jar $cliDir/*-cli-*-all.jar list-versions "$filePath"
+                  if confirmPrompt "Do you want to proceed with this patchBundles?" ynButtons; then
+                    echo "filePath: $filePath"
+                    printf '\033[?25h'
+                    return 0
+                  else
+                    unset filePath
+                  fi
                 fi
               else
-                [ "$allowed" == "rvp" ] && echo -e "$notice Invalid file type! You must select an ReVanced Patch Bundles (*.rvp)." || echo -e "$notice Invalid file type! You must select an Morphe Patch Bundles (*.mpp)."
+              if [ "$allowed" == "rvp" ]; then echo -e "$notice Invalid file type! You must select an ReVanced Patch Bundles (*.rvp)."; elif [ "$allowed" == "mpp" ]; then echo -e "$notice Invalid file type! You must select an Morphe Patch Bundles (*.mpp)."; elif [ "$allowed" == "reseam" ]; then echo -e "$notice Invalid file type! You must select an Reseam Patch Bundles (*.mpp)."; fi
                 echo; read -p "Press Enter to continue..."
               fi
             fi

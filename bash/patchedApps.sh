@@ -3,55 +3,14 @@
 # Copyright (C) 2026, Arghyadeep Mondal <github.com/arghya339>
 
 patchedAppsJson() {
-  if jq -e --arg pkg "$package" '.. | (.packageName? // .name? // empty) | select(. == $pkg)' $sourceDir/patches-*.json >/dev/null; then
+  if jq -e --arg pkg "$package" '.. | (.package? // .packageName? // .name? // empty) | select(. == $pkg)' $sourceDir/patches-*.json >/dev/null; then
     if [ $ShowUniversalPatches == true ]; then
-      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] |
-        select(
-          (.use == true or .default == true) and
-          (.compatiblePackages == null or any(.compatiblePackages[]?;
-            .name == $pkg or
-            ((.versions | type == "object") and .versions.packageName == $pkg)
-          ))
-        ) | {
-          name: .name,
-          description: .description,
-          options: [.options[]? | {
-              key: (.key // .name),
-              default: .default,
-              title: (.title // .name),
-              description: .description
-          }]
-        }]' $sourceDir/patches-*.json)
+      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] | select((.use == true or .default == true or .enabled_by_default == true) and (.compatibility.kind == "universal" or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or any((.compatiblePackages // [])[]; .name == $pkg or ((.versions | type == "object") and .versions.packageName == $pkg)) or any((.compatibility.packages // [])[]; .package? == $pkg))) | {name: .name, description: .description, options: [.options[]? | {key: (.key // .name), default: (.default // .default_value.value // .default_value), title: (.title // .name), description: .description}]}]' $sourceDir/patches-*.json)
     else
-      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] |
-        select(
-          (.use == true or .default == true) and
-          (any(.compatiblePackages[]?;
-            .name == $pkg or
-            ((.versions | type == "object") and .versions.packageName == $pkg)
-          ))
-        ) | {
-          name: .name,
-          description: .description,
-          options: [.options[]? | {
-              key: (.key // .name),
-              default: .default,
-              title: (.title // .name),
-              description: .description
-          }]
-        }]' $sourceDir/patches-*.json)
+      appliedPatchesJson=$(jq --arg pkg "$package" '[.[] | select((.use == true or .default == true or .enabled_by_default == true) and (.compatibility.kind != "universal") and (any((.compatiblePackages // [])[]; .name == $pkg or ((.versions | type == "object") and .versions.packageName == $pkg)) or any((.compatibility.packages // [])[]; .package? == $pkg))) | {name: .name, description: .description, options: [.options[]? | {key: (.key // .name), default: (if (.default_value? | type) == "object" then .default_value.value else (.default // .default_value) end), title: (.title // .name), description: .description}]}]' $sourceDir/patches-*.json)
     fi
   else
-    appliedPatchesJson=$(jq '[.[] | select(.use == true) | select(.compatiblePackages == null) | {
-      name: .name,
-      description: .description,
-      options: [.options[]? | {
-          key: .name,
-          default: .default,
-          title: .name,
-          description: .description
-      }]
-    }]' $sourceDir/patches-*.json)
+    appliedPatchesJson=$(jq '[.[] | select((.use == true or .default == true or .enabled_by_default == true) and (.compatibility.kind == "universal" or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)))) | {name: .name, description: .description, options: [.options[]? | {key: (.key // .name), default: (if (.default_value? | type) == "object" then .default_value.value else (.default // .default_value) end), title: (.title // .name), description: .description}]}]' $sourceDir/patches-*.json)
   fi
 
   [ ! -f "$simplifyNext/patchedApps.json" ] && echo "[]" > $simplifyNext/patchedApps.json && sleep 0.5
@@ -219,62 +178,7 @@ viewPatchedApps() {
               "Open app supported web links settings") am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d "package:${ppackage}" &>/dev/null ;;
               "Configure supported web links")
                 [ $mounted == true ] && package="$spackage" || package="$ppackage"
-                config_opt=("Enable all" "Disable all" "Manage web links" "Open links settings")
-                [ -z $selected_config_opt_idx ] && selected_config_opt_idx=0
-                if menu config_opt bButtons "" "" $selected_config_opt_idx; then
-                  selected_config_opt_idx=$selected_option_idx
-                  case "${config_opt[selected_config_opt_idx]}" in
-                    "Enable all")
-                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
-                      grep -q "Verification link handling allowed: false" <<< "$shellCmdOut" && shellCmd "pm set-app-links-allowed --user 0 --package $package true"
-                      disabledWebLinks=($(awk '/Disabled:/{flag=1; next} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
-                      unset shellCmdOut
-                      disabled_web_links="${disabledWebLinks[@]}"
-                      shellCmd "pm set-app-links-user-selection --user 0 --package $package true $disabled_web_links"
-                      ;;
-                    "Disable all")
-                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
-                      grep -q "Verification link handling allowed: true" <<< "$shellCmdOut" && shellCmd "pm set-app-links-allowed --user 0 --package $package false"
-                      enabledWebLinks=($(awk '/Enabled:/{flag=1; next} /Disabled:/{flag=0} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
-                      unset shellCmdOut
-                      enabled_web_links="${enabledWebLinks[@]}"
-                      shellCmd "pm set-app-links-user-selection --user 0 --package $package false $enabled_web_links"
-                      ;;
-                    "Manage web links")
-                      shellCmdOut=$(shellCmd "pm get-app-links --user 0 $package")
-                      webLinks=($(awk '/Domain verification state:/{d=1;next} d&&/^[[:space:]]*User [0-9]+:/{d=0} d&&NF{gsub(/:$/,"",$1);print $1;next} /^[[:space:]]*(Enabled|Disabled):/{l=1;next} l&&/^[[:space:]]+[A-Za-z0-9*.-]+/{print $1;next} {l=0}' <<< "$shellCmdOut" | xargs))
-                      enabledWebLinks=($(awk '/Enabled:/{flag=1; next} /Disabled:/{flag=0} flag && NF{print $1}' <<< "$shellCmdOut" | xargs))
-                      unset shellCmdOut
-                      declare -gA linksStates
-                      for ((i=0; i<${#webLinks[@]}; i++)); do
-                        webLink="${webLinks[i]}"
-                        grep -q "$webLink" <<< "${enabledWebLinks[@]}" && linkState=1 || linkState=0
-                        linksStates["$webLink"]=$linkState
-                      done
-                      declare -A defaultLinksStates
-                      for key in "${!linksStates[@]}"; do
-                        defaultLinksStates["$key"]=${linksStates["$key"]}
-                      done
-                      if toggleMenu webLinks linksStates; then
-                        for ((i=0; i<${#webLinks[@]}; i++)); do
-                          webLink="${webLinks[i]}"
-                          selectionState="${linksStates["$webLink"]}"
-                          defaultState="${defaultLinksStates["$webLink"]}"
-                          [ "$selectionState" -eq "$defaultState" ] && continue
-                          [ $selectionState -eq 1 ] && linkStateBool=true || linkStateBool=false
-                          shellCmd "pm set-app-links-user-selection --user 0 --package $package $linkStateBool $webLink"
-                        done
-                      fi
-                      ;;
-                    "Open links settings")
-                      if [ $isAndroid == true ]; then
-                        am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d "package:${package}" &>/dev/null
-                      else
-                        shellCmd "am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d \"package:${package}\"" &>/dev/null
-                      fi
-                      ;;
-                  esac
-                fi
+                webLinksMgr $package
                 ;;
               Repatch)
                 cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
@@ -282,10 +186,11 @@ viewPatchedApps() {
                 integrations=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .integrations' $simplifyNext/sources.json)
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
                 arsclib=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .arsclib' $simplifyNext/sources.json)
-                clivDir="$simplifyNext/$cliv"
+                cliDir="$simplifyNext/${cli/\//-}"
+                [ "$cliv" != "null" ] && cliDir+="-$cliv"
                 sourceDir="$simplifyNext/$source"
                 findAssets
-                cliVersion=$(ls $clivDir/*-cli-*-all.jar | xargs -n 1 basename | sed -E 's/.*-cli-|-all\.jar$//g')
+                cliVersion=$(ls $cliDir/*-cli-*-all.jar | xargs -n 1 basename | sed -E 's/.*-cli-|-all\.jar$//g')
                 patchesVersion=$(ls $sourceDir/patches-*.json | xargs -n 1 basename | sed -E 's/^patches-|.json$//g')
                 package="$spackage"; appName="$name"; link=$(jq --arg pkg "$package" -r '.[] | select(.package == $pkg) | .link' $sourceDir/apps.json)
                 patchingWorkflow

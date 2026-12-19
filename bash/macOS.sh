@@ -157,6 +157,28 @@ brewUninstall() {
 
 pkgUninstall() { grep -qE '^(ca-certificates|android-platform-tools|android-commandlinetools)$' <<< "$1" && brewUninstall "$1" || portUninstall "$1"; }
 
+initLimaVm() {
+    if checkInternet; then
+      limactl --version &>/dev/null && portUpdate "lima" || portInstall "lima"  # https://github.com/lima-vm/lima
+    fi
+    limactl --version &>/dev/null || return 1
+    limactl list | grep -q  ubuntu || limactl create --tty=false --name=ubuntu template://ubuntu 2>/dev/null
+    limactl list | grep -q  ubuntu && limactl start --tty=false ubuntu 2>/dev/null || return 1
+    limactl list | awk '{print $1 $2}' | grep -q ubuntuRunning && limactl shell ubuntu -- ls &>/dev/null || return 1
+    limactl shell ubuntu -- sudo apt update &>/dev/null
+    limactl shell ubuntu -- apt list --installed | grep -q openjdk-21-jdk || limactl shell ubuntu -- sudo apt install -y -qq -o Dpkg::Progress-Fancy=1 openjdk-21-jdk
+    limactl shell ubuntu -- java --version | head -1 | awk '{print $1"_v"$2}' || return 1
+}
+
+stopLimaVm() { limactl list | awk '{print $1 $2}' | grep -q ubuntuRunning && limactl stop ubuntu 2>/dev/null; }
+
+rmLimaVm() {
+    limactl --version &>/dev/null || return 1
+    limactl list | grep -q  ubuntu || return 1
+    limactl delete ubuntu && rm -rf ~/.lima/ubuntu
+    portUninstall "lima"
+}
+
 dependencies() {
   port version &>/dev/null && sudo port selfupdate &>/dev/null || installPort
   installedPorts=$(port installed 2>/dev/null); outdatedPorts=$(port outdated 2>/dev/null)

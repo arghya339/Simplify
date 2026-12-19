@@ -6,7 +6,7 @@ importPatchSelection() {
   sourceDir="$simplifyNext/$source"
   patchesVersion=$(ls $sourceDir/patches-*.json | xargs -n 1 basename | sed -E 's/^patches-|.json$//g')
   patchesJson="$sourceDir/patches-$patchesVersion.json"
-  if [ "$patches" == "d4n3436/revanced-patches-android5" ] || [ "$patches" == "inotia00/revanced-patches-arsclib" ]; then
+  if [ "$cliv" == "3.1.4" ] || [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
     jq --argjson import "$(jq -c . "$importPatchSelectionJson")" '
       map(. as $patch |
         if .compatiblePackages then
@@ -55,7 +55,7 @@ exportPatchSelection() {
   packages=($(jq -r '[.[].compatiblePackages[]?.name] | unique[]' "$patchesJson"))
   selectionJson="{}"
   for package in "${packages[@]}"; do
-    if [ "$patches" == "d4n3436/revanced-patches-android5" ] || [ "$patches" == "inotia00/revanced-patches-arsclib" ]; then
+    if [ "$cliv" == "3.1.4" ] || [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
       mapfile -t enabledPatchNames < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; .name == $pkg)) | select(.excluded == false) | .name' $patchesJson)
     else
       mapfile -t enabledPatchNames < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; .name == $pkg)) | select(.use == true) | .name' $patchesJson)
