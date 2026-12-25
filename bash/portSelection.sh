@@ -9,52 +9,89 @@ portSelection() {
       rm -f "${oldPatchesJsons[i]}"
     done
   fi
-  if [ -f "${oldPatchesJsons[0]}" ]; then
+  oldPatchesJson="${oldPatchesJsons[0]}"
+  newPatchesJson="$patchesJson"
+  resultPatchesJson="$sourceDir/patches-$patchesVersion.json"
+  if [ -f "$oldPatchesJson" ]; then
     echo -e "$running Porting Patch & Options selection.."
-    jq --slurpfile old "${oldPatchesJsons[0]}" '
+    jq --slurpfile old "$oldPatchesJson" '
+      def patch_key: (.id // .name);
+
+      def pkg_names:
+        if (.compatibility.packages? | type == "array" and length > 0) then
+          [.compatibility.packages[]?.package | select(type == "string")]
+        elif (.compatiblePackages? | type == "array" and length > 0) then
+          [
+            .compatiblePackages[]? |
+            if (.name | type) == "string" then .name
+            elif (.versions?.packageName | type) == "string" then .versions.packageName
+            else empty end
+          ]
+        else
+          []
+        end | if length > 0 then . else ["any"] end;
+
+      def opt_key: (.key // .name // .id) | select(. != null) | tostring;
+
+      def opt_val:
+        if has("value") then .value
+        elif (.default_value? | type == "object" and has("value")) then .default_value.value
+        elif has("default") then .default
+        else null end;
+
       (
-        reduce ($old[0][]? | select(.name != null)) as $patch ({};
-          ($patch.compatiblePackages // [{"name": "any"}]) as $compatible |
-          reduce $compatible[] as $pkg (.; 
-            (if ($pkg.name | type) == "string" then $pkg.name elif ($pkg.versions?.packageName | type) == "string" then $pkg.versions.packageName else "any" end) as $pkgName |
-            .["\($pkgName)|\($patch.name)"] = $patch
+        reduce (($old[0] | if type == "array" then . else (.patches // []) end)[]? | select(patch_key != null)) as $p ({};
+          . as $acc |
+          reduce ($p | pkg_names)[] as $pkg ($acc;
+            .["\($pkg)|\( $p | patch_key )"] = $p
           )
         )
       ) as $oldLookup |
 
-      map(
-        select(.name != null) |
-        . as $newPatch |
-        ($newPatch.compatiblePackages // [{"name": "any"}]) as $compatible |
-        
-        (first($compatible[] | 
-          (if (.name | type) == "string" then .name elif (.versions?.packageName | type) == "string" then .versions.packageName else "any" end) as $pkgName |
-          $oldLookup["\($pkgName)|\($newPatch.name)"]
-        ) // $oldLookup["any|\($newPatch.name)"]) as $matched |
-        
-        if $matched then
-          (if $matched | has("excluded") then .excluded = $matched.excluded else . end) |
-          (if $matched | has("use") then .use = $matched.use else . end) |
-          (if $matched | has("default") then .default = $matched.default else . end) |
-          
-          if (.options? | type == "array" and length > 0) and ($matched.options? | type == "array" and length > 0) then
-            ($matched.options | map(select((.key // .name // .id) != null) | {key: (.key // .name // .id | tostring), value: .}) | from_entries) as $oldOpts |
-            .options |= map(
-              . as $opt |
-              (.key // .name // .id) as $rawOptKey |
-              if ($rawOptKey != null) then
-                ($rawOptKey | tostring) as $optKey |
-                if ($oldOpts | has($optKey)) then
-                  (if $oldOpts[$optKey] | has("default") then .default = $oldOpts[$optKey].default else . end) |
-                  (if $oldOpts[$optKey] | has("value") then .value = $oldOpts[$optKey].value else . end)
+      (if type == "array" then . else (.patches // []) end)
+      | map(
+          select(patch_key != null) as $newPatch |
+          . as $cur |
+          (
+            first(
+              ($cur | pkg_names)[] as $pkg |
+              $oldLookup["\($pkg)|\( $cur | patch_key )"]
+            ) // $oldLookup["any|\( $cur | patch_key )"]
+          ) as $matched |
+
+          if $matched != null then
+            (if ($matched | has("excluded")) then .excluded = $matched.excluded else . end)
+            | (if ($matched | has("use")) then .use = $matched.use else . end)
+            | (if ($matched | has("default")) then .default = $matched.default else . end)
+            | (if ($matched | has("enabled_by_default")) then .enabled_by_default = $matched.enabled_by_default else . end)
+            | (
+                if ((.options? | type == "array" and length > 0) and ($matched.options? | type == "array" and length > 0)) then
+                  (
+                    reduce $matched.options[]? as $o ({};
+                      ($o | opt_key) as $k |
+                      if $k != "" then .[$k] = $o else . end
+                    )
+                  ) as $oldOpts |
+                  .options |= map(
+                    . as $opt |
+                    ($opt | opt_key) as $k |
+                    if ($k != "" and ($oldOpts | has($k))) then
+                      ($oldOpts[$k]) as $srcOpt |
+                      (if ($srcOpt | has("default")) then .default = $srcOpt.default else . end)
+                      | (if ($srcOpt | has("value")) then .value = $srcOpt.value else . end)
+                      | (
+                          if ((.default_value? | type == "object") and ($srcOpt | opt_val) != null) then
+                            .default_value.value = ($srcOpt | opt_val)
+                          else . end
+                        )
+                    else . end
+                  )
                 else . end
-              else . end
-            )
+              )
           else . end
-        else . end
-      )
-    ' "$patchesJson" > "$sourceDir/patches-$patchesVersion.json"  && sleep 0.5 && rm -f "${oldPatchesJsons[0]}" "$patchesJson"
+        )
+    ' "$newPatchesJson" > "$resultPatchesJson" && { sleep 0.1 && rm -f "$oldPatchesJson" "$newPatchesJson"; }
   else
-    jq . "$patchesJson" > $sourceDir/patches-$patchesVersion.json && rm -f "$patchesJson"
+    jq . "$newPatchesJson" > "$resultPatchesJson" && rm -f "$newPatchesJson"
   fi
 }

@@ -48,6 +48,7 @@ if ! ls /sdcard/ 2>/dev/null | grep -E -q "^(Android|Download)"; then
     done
   fi
 fi
+mkdir -p $SimplUsr
 
 # --- Enabled allow-external-apps ---
 hasOverwrittenTermuxProp=false
@@ -144,6 +145,23 @@ pkgUninstall() {
     echo -e "$running Uninstalling $pkg pkg.."
     pkg uninstall "$pkg" -y > /dev/null 2>&1
   fi
+}
+
+initProotDistro() {
+  if checkInternet; then
+    proot-distro help &>/dev/null && pkgUpdate "proot-distro" || pkgInstall "proot-distro"  # https://github.com/termux/proot-distro
+  fi
+  proot-distro help &>/dev/null || return 1
+  proot-distro list 2>&1 | grep -qE ' * ubuntu' || proot-distro install ubuntu 2>/dev/null
+  proot-distro list 2>&1 | grep -qE ' * ubuntu' && proot-distro login ubuntu -- bash -c "apt update &>/dev/null" || return 1
+  proot-distro login ubuntu -- bash -c "apt list --installed 2>/dev/null | grep -q openjdk-21-jdk" || proot-distro login ubuntu -- bash -c "export DEBIAN_FRONTEND=noninteractive && apt install -y -qq -o Dpkg::Progress-Fancy=1 openjdk-21-jdk"
+  proot-distro login ubuntu -- bash -c "java --version | head -1 | awk '{print $1'_v'$2}'" || return 1
+}
+
+rmProotDistro() {
+  proot-distro help &>/dev/null || return 1
+  proot-distro list 2>&1 | grep -qE ' * ubuntu' && { proot-distro remove ubuntu 2>/dev/null; rm -rf $PREFIX/var/lib/proot-distro/containers/ubuntu; }
+  pkgUninstall "proot-distro"
 }
 
 dependencies() {

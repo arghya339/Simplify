@@ -29,8 +29,7 @@ editOptionsJson() {
                 fi
                 [[ "$keyValue" != "true" && "$keyValue" != "false" ]] && keyValue=$(jq -n --arg v "$keyValue" '$v')
                 jq --arg pn "$patchName" --arg k "$patchKey" --argjson v "$keyValue" '(.[] | select(.patchName == $pn) | .options[] | select(.key == $k)).value = $v' $sourceDir/options.json > tmp.json && mv tmp.json $sourceDir/options.json
-                echo "$patchKey: $keyValue"
-                sleep 3
+                echo -e "$patchKey: $keyValue\n"; read -p "Press Enter to continue..."
               fi
             else
               break

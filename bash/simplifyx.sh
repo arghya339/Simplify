@@ -60,10 +60,17 @@ AUTH_TOKEN="YXBpLXRvb2xib3gtZm9yLWdvb2dsZS1wbGF5OkNiVVcgQVVMZyBNRVJXIHU4M3IgS0s0
 simplifyNext="$HOME/.Simplify/Next"
 [ -d "$HOME/Simplify" ] && mv ~/Simplify ~/.Simplify  # Temporary: Hides script folder from $HOME
 [ $isAndroid == true ] && SimplUsr="/sdcard/Simplify" || SimplUsr="$Download/Simplify"
-mkdir -p $simplifyNext $SimplUsr
+mkdir -p $simplifyNext
+[ $isAndroid == false ] && mkdir -p $SimplUsr
 POST_INSTALL="$simplifyNext/POST_INSTALL"
 [ $isAndroid == true ] && mkdir -p $POST_INSTALL
 simplifyNextJson="$simplifyNext/simplifyNext.json"
+isDevArchSuptByReseamCli=false
+if [ $isAndroid == true ]; then
+  [ $(getprop ro.product.cpu.abi) == "x86_64" ] && isDevArchSuptByReseamCli=true
+else
+  [ $(uname -m) == "x86_64" ] && isDevArchSuptByReseamCli=true
+fi
 eButtons=("<Select>" "<Exit>")
 bButtons=("<Select>" "<Back>")
 edbButtons=("<Edit>" "<Done>" "<Back>")
@@ -92,10 +99,10 @@ dl() {
   echo -e "$running Downloading ${Red}$fileName${Reset} from ${Blue}$dlUrl${Reset}"
   while true; do
     if [ "$dlUtility" == "curl" ]; then
-      curl -L -C - --progress-bar -o "$filePath" "$dlUrl"
+      curl -L ${dohArg[@]} -C - --progress-bar -o "$filePath" "$dlUrl"
       dlExitStatus=$?
     elif [ "$dlUtility" == "aria2" ]; then
-      ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -o "$fileName" -d "$dirPath" "$dlUrl")
+      ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -o "$fileName" -d "$dirPath" "$dlUrl" ${ipArg[@]})
       [ $isMacOS == true ] && ariaCmd+=("--ca-certificate=\"/etc/ssl/cert.pem\"")
       eval "${ariaCmd[*]}"
       dlExitStatus=$?
@@ -105,7 +112,7 @@ dl() {
   done
 }
 
-scripts+=(preferences art symbol ghAuth fetchAssets dlGitHub fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector toggleMenu managePatches editOptions editOptionsJson buildPatchCmd importExportSelection patchedApps dlPatchedApps)
+scripts+=(preferences art symbol ghAuth fetchAssets dlGitHost fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector toggleMenu managePatches editOptions editOptionsJson buildPatchCmd ieSelections patchedApps dlPatchedApps)
 run() {
   if [ $isAndroid == true ]; then
     [ ! -f "$PREFIX/bin/simplifyx" ] && ln -s ~/.simplifyx.sh $PREFIX/bin/simplifyx
@@ -186,14 +193,14 @@ if [ $isAndroid == true ] && { [ $su == true ] || rish -c "id" &>/dev/null || ad
   fi
 fi
 
-[ $printArt == true ] && { printf '\033[?25l' && printArt && sleep 3 && printf '\033[?25h'; }
+[ $EnableStartupAnimation == true ] && { printf '\033[?25l' && printArt && sleep $StartupAnimationDuration && printf '\033[?25h'; }
 
 selected_src=0
 while true; do
   sources=($(jq -r '.[].source' $simplifyNext/sources.json))
-  patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
-  sources+=("Add Sources" Apps "Download Patched Apps" Settings); patches+=("Add Custom Patches Sources" "Manage Patched Apps" "Download Patched Apps" "SimplifyNext Settings")
-  if menu sources eButtons patches "" "$selected_src"; then
+  patches_repo=($(jq -r '.[].patches' $simplifyNext/sources.json))
+  sources+=("Add Sources" Apps "Download Patched Apps" Settings); patches_repo+=("Add Custom Patches Sources" "Manage Patched Apps" "Download Patched Apps" "SimplifyNext Settings")
+  menu sources eButtons patches_repo "" "$selected_src"
     selected_src=$selected_option_idx
     source="${sources[selected_src]}"
     echo "selected: $source"
@@ -204,23 +211,39 @@ while true; do
     elif [ "$source" == "Apps" ]; then
       ([ -f "$simplifyNext/patchedApps.json" ] && [ $(jq '. | length' $simplifyNext/patchedApps.json) -gt 0 ]) && viewPatchedApps
     elif [ "$source" == "Add Sources" ]; then
-      read -r -p "patchesSource: " -i "MorpheApp/morphe-patches" -e patchesSource
-      read -r -p "displayName: " -i "${patchesSource/\//-}" -e displayName
+      read -r -p "patchesSource: " -i "https://github.com/MorpheApp/morphe-patches" -e patchesSource
+      woProt="${patchesSource#*://}"; ptchRepoSlug="${woProt#*/}"; dn="${woProt%%/*}"
+      read -r -p "displayName: " -i "${ptchRepoSlug/\//-}" -e displayName
       displayName=$(sed 's/ /-/g' <<< "$displayName")
-      cliVersions=(cliv6 cliv5 cliv4 cliv3 cliv2); cliSources=("MorpheApp/morphe-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli-arsclib")
-      if menu cliVersions bButtons cliSources; then
+      cliOpt=("Reseam/reseam" "MorpheApp/morphe-desktop" "inotia00/revanced-cli" "ReVanced/revanced-cli" "inotia00/revanced-cli-4.6.2" "inotia00/revanced-cli-3.1.4" "inotia00/revanced-cli-arsclib")
+      cliDesc=(latest latest latest latest v4.6.2 v3.1.4 latest)
+      cliSources=("Reseam/reseam" "MorpheApp/morphe-desktop" "inotia00/revanced-cli" "ReVanced/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli" "inotia00/revanced-cli-arsclib")
+      cliVersions=("null" "null" "null" "null" "4.6.2" "3.1.4" "null")
+      if menu cliOpt bButtons cliDesc "" 1; then
         cliSource="${cliSources[selected_option_idx]}"
         cliVersion="${cliVersions[selected_option_idx]}"
-        cliVersion="${cliVersion: -1}"
       fi
-      if [ $cliVersion -ge 5 ]; then
+      if [ "$cliVersion" == "null" ]; then
         owners=(custom)
-        checkInternet && owners+=($(curl -sL ${ghAuthH} "https://api.github.com/repos/arghya339/ReVanced-Patch-Bundles/contents/patch-bundles?ref=bundles" | jq -r '.[].name | sub("-patch-bundles$"; "")'))
+        ([ "$cliSource" == "ReVanced/revanced-cli" ] && checkInternet) && owners+=($(curl -sL ${ghAuthH} "https://api.github.com/repos/arghya339/ReVanced-Patch-Bundles/contents/patch-bundles?ref=bundles" | jq -r '.[].name | sub("-patch-bundles$"; "")'))
         if menu owners bButtons; then
           owner="${owners[selected_option_idx]}"
           case "$owner" in
             custom)
-              [ $cliVersion -eq 6 ] && patchesList="https://raw.githubusercontent.com/${patchesSource}/refs/heads/main/patches-list.json" || patchesList="https://api.revanced.app/v4/patches/list"
+              if [ "$cliSource" == "Reseam/reseam" ]; then
+                  patchesList=null
+              elif [ "$cliSource" == "ReVanced/revanced-cli" ]; then
+                patchesList="https://api.revanced.app/v4/patches/list"
+              elif [ "$cliSource" == "inotia00/revanced-cli" ] || [ "$cliSource" == "inotia00/revanced-cli-arsclib" ]; then
+                patchesList="https://raw.githubusercontent.com/${ptchRepoSlug}/refs/heads/main/patches.json"
+              else
+                case "$dn" in
+                  "github.com") patchesList="https://raw.githubusercontent.com/${ptchRepoSlug}/refs/heads/main/patches-list.json" ;;
+                  "gitlab.com") patchesList="https://gitlab.com/${ptchRepoSlug}/-/raw/main/patches-list.json" ;;
+                  "codeberg.org") patchesList="https://codeberg.org/${ptchRepoSlug}/raw/branch/main/patches-list.json" ;;
+                  "gitea.com") patchesList="https://gitea.com/${ptchRepoSlug}/raw/branch/main/patches-list.json" ;;
+                esac
+              fi
               read -r -p "patchesjson: " -i "$patchesList" -e patchesjson ;;
             *) patchesjson="https://raw.githubusercontent.com/arghya339/ReVanced-Patch-Bundles/refs/heads/bundles/patch-bundles/${owner}-patch-bundles/${owner}-stable-patches-list.json" ;;
           esac
@@ -229,17 +252,23 @@ while true; do
         patchesjson=null
       fi
       [ -z "$patchesjson" ] && patchesjson=null
-      if [ $cliVersion -lt 5 ]; then
-        read -r -p "integrationsSource: " -i "${patchesSource%%/*}/revanced-integrations" -e integrationsSource
+      if [ $cliVersion != "null" ] || [ "$cliSource" == "inotia00/revanced-cli-arsclib" ]; then
+        read -r -p "integrationsSource: " -i "${ptchRepoSlug%%/*}/revanced-integrations" -e integrationsSource
       else
         integrationsSource=null
       fi
-      [ $cliVersion -eq 5 ] && gmsSource="ReVanced/GmsCore" || gmsSource="MorpheApp/MicroG-RE"
+      if [ "$cliSource" == "ReVanced/revanced-cli" ]; then
+        gmsSource="ReVanced/GmsCore"
+      elif [ "$cliSource" == "Reseam/reseam" ]; then
+        gmsSource="Reseam/gmscore"
+      else
+        gmsSource="MorpheApp/MicroG-RE"
+      fi
       read -r -p "microgSource: " -i "$gmsSource" -e microgSource
       [ -z "$microgSource" ] && microgSource=null
       prereleases=false
       checkInternet && autoupdates=true || autoUpdates=false
-      [ $cliVersion -eq 2 ] && arsclib=true || arsclib=false
+      [ "$cliSource" == "inotia00/revanced-cli-arsclib" ] && arsclib=true || arsclib=false
       newSource=$(jq << EOF
   {
     "source": "$displayName",
@@ -250,14 +279,13 @@ while true; do
     "microg": "$microgSource",
     "prereleases": $prereleases,
     "autoupdates": $autoupdates,
-    "cliv": $cliVersion,
+    "cliv": "$cliVersion",
     "arsclib": $arsclib
   }
 EOF
 )
       jq <<< "$newSource"
-      confirmPrompt "Would you like to add “${displayName}” source to sources.json?" "ynButtons" && response=Yes || response=No
-      if [ "$response" == "Yes" ]; then
+      if confirmPrompt "Would you like to add “${displayName}” source to sources.json?" ynButtons; then
         jq --argjson new "$newSource" 'if any(.[]; .source == $new.source) then . else . + [$new] end' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json
         echo -e "$good Source “${displayName}” has been added successfully."
       fi
@@ -265,23 +293,35 @@ EOF
     else
       autoupdates=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .autoupdates' $simplifyNext/sources.json)
       cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
-      patches=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .patches' $simplifyNext/sources.json)
+      patches_repo=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .patches' $simplifyNext/sources.json)
+      woProt="${patches_repo#*://}"; patches="${woProt#*/}"; dn="${woProt%%/*}"
       patchesjson=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .patchesjson' $simplifyNext/sources.json)
       integrations=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .integrations' $simplifyNext/sources.json)
       microg=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .microg' $simplifyNext/sources.json)
       prereleases=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .prereleases' $simplifyNext/sources.json)
       cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
       arsclib=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .arsclib' $simplifyNext/sources.json)
-      clivDir="$simplifyNext/$cliv"
+      cliDir="$simplifyNext/${cli/\//-}"
+      [ "$cliv" != "null" ] && cliDir+="-$cliv"
       sourceDir="$simplifyNext/$source"
-      mkdir -p $clivDir $sourceDir
+      mkdir -p $cliDir $sourceDir
+      if [ "$cli" == "Reseam/reseam" ]; then
+        [ $isDevArchSuptByReseamCli == true ] || continue
+        if [ $isMacOS == true ]; then
+          initLimaVm
+          #simplGuest="/home/${USER}.guest/Simplify"
+          simplGuest="$(limactl shell ubuntu -- bash -c '(cd $HOME && pwd)')/Simplify"
+        elif [ $isAndroid == true ]; then
+          initProotDistro
+        fi
+      fi
       patchesUpdated=false
       [ "$autoupdates" == "true" ] && { checkInternet && fetchAssets || findAssets; } || findAssets
       [ "$patchesUpdated" == "true" ] && fetchAppsInfo || patchesVersion=$(ls $sourceDir/patches-*.json | xargs -n 1 basename | sed -E 's/^patches-|.json$//g')
       sourceOptions=("View Changelog" "Patch App" "Use Pre-releases" "Auto Updates" "Manually Updating" "View Patches" "Display Name" "Source Code" "Delete Source")
       [ "$microg" != "null" ] && sourceOptions+=("Install MicroG")
-      [ $cliv -ge 5 ] && sourceOptions+=("Import Assets")
-      ([ "$cli" == "MorpheApp/morphe-cli" ] && [ $isAndroid == false ]) && sourceOptions+=("Launch GUI")
+      [ "$cliv" == "null" ] && sourceOptions+=("Import Assets")
+      ([ "$cli" == "MorpheApp/morphe-desktop" ] && [ $isAndroid == false ]) && sourceOptions+=("Launch GUI")
       [ $isAndroid == false ] && sourceOptions+=("Build Patches")
       ([ "$patches" == "inotia00/revanced-patches" ] || [ "$patches" == "anddea/revanced-patches" ]) && branding
       [ "$patches" == "ReVanced/revanced-patches" ] && branding "revanced_branding"
@@ -292,10 +332,16 @@ EOF
           selected_src_opt=$selected_option_idx
           sourceOption="${sourceOptions[selected_src_opt]}"
           case "$sourceOption" in
-            "View Changelog") glow $sourceDir/CHANGELOG.md ;;
+            "View Changelog") glow < $sourceDir/CHANGELOG.md ;;
             "Patch App")
-              [ "$cli" == "MorpheApp/morphe-cli" ] && cliVersion=$(ls $clivDir/*-desktop-*-all.jar | xargs -n 1 basename | sed -E 's/.*-desktop-|-all\.jar$//g') || cliVersion=$(ls $clivDir/*-cli-*-all.jar | xargs -n 1 basename | sed -E 's/.*-cli-|-all\.jar$//g')
-              [ $cliv -lt 5 ] && integrationsVersion=$(ls $sourceDir/revanced-integrations-*.apk | xargs -n 1 basename | sed -E 's/^revanced-integrations-|\.apk$//g')
+              if [ "$cli" == "MorpheApp/morphe-desktop" ]; then
+                cliVersion=$(ls $cliDir/*-desktop-*-all.jar | xargs -n 1 basename | sed -E 's/.*-desktop-|-all\.jar$//g')
+              elif [ "$cli" == "Reseam/reseam" ]; then
+                cliVersion=$(ls $cliDir/reseam-* | xargs -n 1 basename | sed -E 's/reseam-*//g')
+              else
+                cliVersion=$(ls $cliDir/*-cli-*-all.jar | xargs -n 1 basename | sed -E 's/.*-cli-|-all\.jar$//g')
+              fi
+              [ "$integrations" != "null" ] && integrationsVersion=$(ls $sourceDir/revanced-integrations-*.apk | xargs -n 1 basename | sed -E 's/^revanced-integrations-|\.apk$//g')
               packages=($(jq -r '.[].package' $sourceDir/apps.json))
               mapfile -t names < <(jq -r '.[].name' $sourceDir/apps.json)
               links=($(jq -r '.[].link' $sourceDir/apps.json))
@@ -346,10 +392,16 @@ EOF
                     *) rgx="microg-.*-noicon.apk" ;;
                   esac
                   ;;
+                "Reseam/gmscore") rgx=".*-r2.apk" ;;
                 "ReVanced/GmsCore") rgx="app.revanced.android.gms-.*[0-9]-signed.apk" ;;
                 *) rgx=".apk" ;;
               esac
-              checkInternet && dlgh "$microg" "false" "$rgx" "$microgDir" || assetsPath=$(find "$microgDir" -type f -name "*.apk" -print -quit)
+              case "$GmsRelChl" in
+                Auto) pre_rel_gms="$prereleases" ;;
+                Latest) pre_rel_gms=false ;;
+                Pre-release) pre_rel_gms=true ;;
+              esac
+              checkInternet && dlgh "$microg" "$pre_rel_gms" "$rgx" "$microgDir" || assetsPath=$(find "$microgDir" -type f -name "*.apk" -print -quit)
               if [ -f "$assetsPath" ]; then
                 [ $isAndroid == true ] && apkInstall "$assetsPath"
                 [ -n "$serial" ] && adbInstall "$assetsPath"
@@ -364,14 +416,14 @@ EOF
                 case "$importAsset" in
                   CLI)
                     if fileSelector "jar"; then
-                      rm -f $clivDir/revanced-cli-*-all.jar
-                      cp "$filePath" "$clivDir" && unset filePath
+                      rm -f $cliDir/revanced-cli-*-all.jar $cliDir/morphe-desktop-*-all.jar
+                      cp "$filePath" "$cliDir" && unset filePath
                       jq --arg source "$source" --argjson aup false 'map(if .source == $source then .autoupdates = $aup else . end)' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json
                       findAssets
                     fi
                     ;;
                   "Patch Bundles")
-                    [ "$source" == "Morphe" ] && pArchiveExt="mpp" || pArchiveExt="rvp"
+                    if [ "$cli" == "Reseam/reseam" ]; then pArchiveExt="reseam"; elif [ "$cli" == "MorpheApp/morphe-desktop" ]; then pArchiveExt="mpp"; else pArchiveExt="rvp"; fi
                     if fileSelector "$pArchiveExt"; then
                       rm -f $sourceDir/patches-*.$pArchiveExt
                       cp "$filePath" "$sourceDir" && unset filePath
@@ -400,22 +452,21 @@ EOF
                 fi
               fi
               ;;
-            "Source Code")
-              curl -fsL "https://github.com/$patches" &>/dev/null && sourceURL="https://github.com/$patches" || sourceURL="https://gitlab.com/$patches"
-              openUrl "$sourceURL"
-              ;;
+            "Source Code") openUrl "$patches_repo" ;;
             "Delete Source")
-              pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to delete “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
-              [ "$response" == "Confirm" ] && jq --arg source "$source" 'map(select(.source != $source))' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json
-              rm -rf $sourceDir
+              pButtons=("<Confirm>" "<Cancel>")
+              if confirmPrompt "Are you sure you want to delete “${source}”?" "pButtons" "1"; then
+                jq --arg source "$source" 'map(select(.source != $source))' $simplifyNext/sources.json > tmp.json && mv tmp.json $simplifyNext/sources.json
+                rm -rf $sourceDir
+              fi
               break
               ;;
           esac
           echo; read -p "Press Enter to continue..."
         else
+          ([ "$cli" == "Reseam/reseam" ] && [ $isMacOS == true ]) && stopLimaVm
           break
         fi
       done
     fi
-  fi
 done

@@ -7,17 +7,20 @@ isRipDpi=true  # RipDpi: options: true / false | it's delete dpi from patched ap
 isRipLib=true  # RipLib: options: true / false | it's delete lib dir from patched apk file except device specific arch lib by default
 isContinueOnError=false
 
-isPrintArt=true
+isEnableStartupAnimation=true
+isStartupAnimationDuration="3.0"
 
 isDns="Cloudflare"
 
 isAutoUpdatesScript=true
 isAutoUpdatesDependencies=true
 isAutoUpdateAPKEditor=true
+isCliRelChl="Auto"
+isGmsRelChl="Auto"
 
 isEnableOptionalFeatures=true
 isSearchEngine=DuckDuckGo
-isShowUniversalPatches=false
+isAllowUniversalPatches=false
 
 isHighlightedButtonSymbol="27A4"
 isToggleSymbol="Toggle"
@@ -38,8 +41,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError printArt DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor EnableOptionalFeatures SearchEngine ShowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isPrintArt" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isEnableOptionalFeatures" "$isSearchEngine" "$isShowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError EnableStartupAnimation StartupAnimationDuration DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor CliRelChl GmsRelChl EnableOptionalFeatures SearchEngine AllowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isEnableStartupAnimation" "$isStartupAnimationDuration" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isCliRelChl" "$isGmsRelChl" "$isEnableOptionalFeatures" "$isSearchEngine" "$isAllowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -56,14 +59,19 @@ reloadConfig() {
   RipLib="$(jq -r '.RipLib' "$simplifyNextJson" 2>/dev/null)"
   ContinueOnError=$(jq -r '.ContinueOnError' "$simplifyNextJson" 2>/dev/null)
 
-  printArt="$(jq -r '.printArt' "$simplifyNextJson" 2>/dev/null)"
+  EnableStartupAnimation=$(jq -r '.EnableStartupAnimation' "$simplifyNextJson" 2>/dev/null)
+  StartupAnimationDuration=$(jq -r '.StartupAnimationDuration' "$simplifyNextJson" 2>/dev/null)
 
   AutoUpdatesScript="$(jq -r '.AutoUpdatesScript' "$simplifyNextJson" 2>/dev/null)"
   AutoUpdatesDependencies="$(jq -r '.AutoUpdatesDependencies' "$simplifyNextJson" 2>/dev/null)"
 
+  AutoUpdateAPKEditor=$(jq -r '.AutoUpdateAPKEditor' "$simplifyNextJson" 2>/dev/null)
+  CliRelChl=$(jq -r '.CliRelChl' "$simplifyNextJson" 2>/dev/null)
+  GmsRelChl=$(jq -r '.GmsRelChl' "$simplifyNextJson" 2>/dev/null)
+
   EnableOptionalFeatures=$(jq -r '.EnableOptionalFeatures' "$simplifyNextJson" 2>/dev/null)
 
-  ShowUniversalPatches="$(jq -r '.ShowUniversalPatches' "$simplifyNextJson" 2>/dev/null)"
+  AllowUniversalPatches="$(jq -r '.AllowUniversalPatches' "$simplifyNextJson" 2>/dev/null)"
 
   rmPtchrLog=$(jq -r '.rmPtchrLog' "$simplifyNextJson" 2>/dev/null)
   rmStockApk="$(jq -r '.rmStockApk' "$simplifyNextJson" 2>/dev/null)"
@@ -113,12 +121,27 @@ loadDns() {
 
 openUrl() { if [ $isAndroid == true ]; then termux-open-url "$1"; elif [ $isMacOS == true ]; then open "$1"; else xdg-open "$1" &>/dev/null; fi; }
 
-if gh auth status >/dev/null 2>&1; then
-  ghToken="$(gh auth token)"
-elif jq -e '.PAT' "$simplifyNextJson" >/dev/null 2>&1; then
-  ghToken="$(jq -r '.PAT' "$simplifyNextJson" 2>/dev/null)"
-fi
-[ -n "$ghToken" ] && ghAuthH="-H \"Authorization: Bearer $ghToken\"" || ghAuthH=""
+reloadGhAuth() {
+  if gh auth status &>/dev/null; then
+    GH="GitHub"; ghToken=$(gh auth token)
+  elif glab auth status &>/dev/null; then
+    GH="GitLab"; ghToken=$(glab auth status -t 2>&1 | tail -1 | awk '{print $NF}')
+  elif gitea auth status &>/dev/null; then
+    GH=""; ghToken=$(gitea auth token)
+  elif jq -e '.PAT' "$simplifyNextJson" &>/dev/null; then
+    GH=$(jq -r '.GH' "$simplifyNextJson" 2>/dev/null)
+    ghToken=$(jq -r '.PAT' "$simplifyNextJson" 2>/dev/null)
+  fi
+  if [ -n "$ghToken" ]; then
+    case "$GH" in
+      GitHub) ghAuthH="-H \"Authorization: Bearer $ghToken\"" ;;
+      GitLab) glabAuthH="-H \"Authorization: Bearer $ghToken\"" ;;
+      *) gtAuthH="-H \"Authorization: Bearer $ghToken\"" ;;
+    esac
+  else
+    ghAuthH=""; glabAuthH=""; gtAuthH=""
+  fi
+}; reloadGhAuth
 
 genPMCmd() {
   InstallPackageFor=$(jq -r '.InstallPackageFor' "$simplifyNextJson" 2>/dev/null)
@@ -216,6 +239,7 @@ ripLibGen() {
     all_arch="arm64-v8a armeabi-v7a x86_64 x86"
     ripLib=""
     stripLibs="--striplibs=$cpuAbi"
+    keepLib="--abi=$cpuAbi"
     for current_arch in $all_arch; do
       if [ "$current_arch" != "$cpuAbi" ]; then
         if [ -z "$ripLib" ]; then
@@ -226,8 +250,7 @@ ripLibGen() {
       fi
     done
   else
-    ripLib=""
-    stripLibs=""
+    ripLib=""; stripLibs=""; keepLib=""
   fi
 }; ripLibGen
 
@@ -245,37 +268,42 @@ dlBCP() {
 genKeystore() {
   dlBCP
   # Generate BKS Keystore
-  pButtons=("<Auto>" "Manually"); confirmPrompt "How would you like to generate the Android Keystore?" "pButtons" && response="Auto" || response="Manually"
-  if [ "$response" == "Auto" ]; then
+  pButtons=("<Auto>" "Manually")
+  if confirmPrompt "How would you like to generate the Android Keystore?" pButtons; then
     [ -f "$simplifyNext/ks.json" ] && rm -f "$simplifyNext/ks.json"
+    alias="SimplifyNext"; cn="SimplifyNext"; org="SimplifyNext"; storepass="SimplifyNext"; keypass="SimplifyNext"
     [ -f "$simplifyNext/ks.keystore" ] && rm -f "$simplifyNext/ks.keystore"
-    $keytool -genkey -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -alias ReVancedKey -keyalg RSA -keysize 2048 -validity 36050 -dname "CN=arghya339, OU=Android Development Team, O=ReVanced, L=Kolkata, S=West Bengal, C=In" -storepass 123456 -keypass 123456
+    $keytool -genkey -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -alias "$alias" -keyalg RSA -sigalg SHA256withRSA -keysize 4096 -validity 70080 -dname "CN=$cn" -storepass "$storepass" -keypass "$keypass"
+    [ -f "$simplifyNext/ks.p12" ] && rm -f "$simplifyNext/ks.p12"
+    $keytool -genkeypair -v -keystore "$simplifyNext/ks.p12" -storetype PKCS12 -alias "$alias" -keyalg EC -keysize 256 -sigalg SHA256withECDSA -validity 9131 -dname "CN=$cn, O=$org" -storepass "$storepass" -keypass "$keypass" -noprompt
   else
-    keys=(alias CN OU O L S C storepass keypass)
-    prompts=(alias "CN (Common Name)" "OU (Organizational Unit)" "O (Organization)" "L (Locality)" "S (State)" "C (Country Code)" storepass keypass)
-    descriptions=("name for your key" "your name or company name" "your department or team name" "your company name" "your city" "your state" "2-letter country code" "password for ks.keystore file itself" "password for individual key inside ks.keystore file")
+    keys=(alias CN O storepass keypass)  # OU L S C
+    prompts=(alias "CN (Common Name)" "O (Organization)" storepass keypass)  # "OU (Organizational Unit)" "L (Locality)" "S (State)" "C (Country Code)"
+    descriptions=("name for your key" "your name or company name" "your company name" "password for keystore file itself" "password for individual key inside keystore file")  # "your department or team name" "your city" "your state" "2-letter country code"
     inputs=()
     ksJson="{"
     for i in "${!keys[@]}"; do
       echo -e "ⓘ ${descriptions[i]}"
-      read -r -p "${prompts[i]}: " input
+      read -r -p "${prompts[i]}: " -i "SimplifyNext" -e input
       [ -z "$input" ] && { echo -e "$notice ${prompts[i]} cannot be empty!! Please try again."; ((i--)); continue; }
       inputs+=("$input")
       ksJson+="\"${keys[i]}\": \"${inputs[i]}\","
     done
     ksJson="${ksJson%,}}"
     jq <<< "$ksJson"
-    confirmPrompt "Would you like to generate keystore?" "ynButtons" && response=Yes || response=No
-    if [ "$response" == "Yes" ]; then
+    if confirmPrompt "Would you like to generate keystore?" ynButtons; then
       jq <<< "$ksJson" > $simplifyNext/ks.json
+      alias="${inputs[0]}"; cn="${inputs[1]}"; org="${inputs[2]}"; storepass="${inputs[3]}"; keypass="${inputs[4]}"
       [ -f "$simplifyNext/ks.keystore" ] && rm -f "$simplifyNext/ks.keystore"
-      $keytool -genkey -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -alias "${inputs[0]}" -keyalg RSA -keysize 2048 -validity 36050 -dname "CN=${inputs[1]}, OU=${inputs[2]}, O=${inputs[3]}, L=${inputs[4]}, S=${inputs[5]}, C=${inputs[6]}" -storepass "${inputs[7]}" -keypass "${inputs[8]}"
+      $keytool -genkey -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -alias "$alias" -keyalg RSA -sigalg SHA256withRSA -keysize 4096 -validity 70080 -dname "CN=$cn" -storepass "$storepass" -keypass "$keypass"
+      [ -f "$simplifyNext/ks.p12" ] && rm -f "$simplifyNext/ks.p12"
+      $keytool -genkeypair -v -keystore "$simplifyNext/ks.p12" -storetype PKCS12 -alias "$alias" -keyalg EC -keysize 256 -sigalg SHA256withECDSA -validity 9131 -dname "CN=$cn, O=$org" -storepass "$storepass" -keypass "$keypass" -noprompt
     fi
   fi
 
   # Verification
   if [ -f "$simplifyNext/ks.keystore" ]; then
-    list=$($keytool -list -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -storepass 123456)
+    list=$($keytool -list -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -storepass "$storepass")
     grep "Keystore type" <<< "$list" | awk -F': ' '{print $2}'
     grep "Owner:" <<< "$list" | cut -d: -f2- | xargs
   fi
@@ -297,7 +325,7 @@ systemInfo() {
 hostInfo() {
   if [ $isMacOS == true ]; then
     echo "Model Identifier : $(system_profiler SPHardwareDataType | grep "Model Identifier" | awk -F: '{print $2}' | xargs)"
-    echo "Product          : $(sw_vers -productName) $(sw_vers -ProductVersion)"
+    echo "Product          : $(sw_vers -productName) ${codename} $(sw_vers -ProductVersion)"
     echo "BuildVersion     : $(sw_vers -BuildVersion)"
     echo "Kernel           : $(uname -s) $(uname -r)"
     echo "Architecture     : $(uname -m)"
@@ -354,11 +382,11 @@ genBuildVersionCode() {
 deviceInfo() {
   genBuildVersionCode
   if [ $isAndroid == true ]; then
-    echo "Model          : $(getprop ro.product.model)"
+    echo "Model          : $(getprop ro.product.manufacturer) $(getprop ro.product.model)"
     echo "Android Version: $(getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(getprop ro.build.fingerprint)"
     echo "Kernel         : $(uname -s) $(uname -n) $(uname -r)"
-    echo "Supported Archs: $(getprop ro.product.cpu.abilist)"
+    #echo "Supported Archs: $(getprop ro.product.cpu.abilist)"
     echo "Arch           : $cpuAbi"
     echo "Locale         : $locale"
     echo "DPI            : $lcd_dpi ($density)"
@@ -371,11 +399,11 @@ deviceInfo() {
     echo "CPU Core       : $(nproc --all)"
     getprop ro.hardware | grep -q -E "ranchu|goldfish|blue_stacks|waydroid|vbox" && echo "isEmulator     : true" || echo "isEmulator     : false"
   elif [ -n "$serial" ]; then
-    echo "Model          : $(adb -s $serial shell getprop ro.product.model)"
+    echo "Model          : $(adb -s $serial shell getprop ro.product.manufacturer) $(adb -s $serial shell getprop ro.product.model)"
     echo "Android Version: $(adb -s $serial shell getprop ro.build.version.release)($bvsdkint)-$bvc"
     echo "Build          : $(adb -s $serial shell getprop ro.build.fingerprint)"
     echo "Kernel         : $(adb -s $serial shell uname -s) $(adb -s $serial shell uname -n) $(adb -s $serial shell uname -r)"
-    echo "Supported Archs: $(adb -s $serial shell getprop ro.product.cpu.abilist)"
+    #echo "Supported Archs: $(adb -s $serial shell getprop ro.product.cpu.abilist)"
     echo "Arch           : $cpuAbi"
     echo "Locale         : $locale"
     echo "DPI            : $lcd_dpi ($density)"
@@ -403,7 +431,8 @@ configure() {
     configureOption="${configureOptions[selected_setting]}"
     case "$configureOption" in
       Customize)
-        customizeOptions=("Highlighted Button Symbol" "Toggle Symbol" "Secure Symbol" "Show Script Branding On Launch")
+        customizeOptions=("Highlighted Button Symbol" "Toggle Symbol" "Secure Symbol" "Enable Startup Animation")
+        [ $EnableStartupAnimation == true ] && customizeOptions+=("Startup Animation Duration")
         selected_customize_opt=0
         while true; do
           menu customizeOptions bButtons "" "" "$selected_customize_opt" && selected_customize_opt=$selected_option_idx || break
@@ -478,17 +507,38 @@ configure() {
                 config "SecureSymbol" "$SecureSymbol"
               fi
               ;;
-            "Show Script Branding On Launch")
-              confirmPrompt "Show simplifyNext branding on launch" tfButtons "$printArt" && printArt=true || printArt=false
-              config "printArt" "$printArt"
+            "Enable Startup Animation")
+              confirmPrompt "Enable Startup Animation" tfButtons "$EnableStartupAnimation" && EnableStartupAnimation=true || EnableStartupAnimation=false
+              config "EnableStartupAnimation" "$EnableStartupAnimation"
+              ;;
+            "Startup Animation Duration")
+              case "$StartupAnimationDuration" in
+                "0.5") selected_duration_idx=0 ;;
+                "1.0") selected_duration_idx=1 ;;
+                "1.5") selected_duration_idx=2 ;;
+                "2.0") selected_duration_idx=3 ;;
+                "2.5") selected_duration_idx=4 ;;
+                "3.0") selected_duration_idx=5 ;;
+                "3.5") selected_duration_idx=6 ;;
+                "4.0") selected_duration_idx=7 ;;
+                "4.5") selected_duration_idx=8 ;;
+                "5.0") selected_duration_idx=9 ;;
+              esac
+              durations=("0.5s" "1.0s" "1.5s" "2.0s" "2.5s" "3.0s" "3.5s" "4.0s" "4.5s" "5.0s")
+              if menu durations bButtons "" "" $selected_duration_idx; then
+                selected_duration_idx=$selected_option_idx
+                selected_duration_str="${durations[selected_duration_idx]}"
+                StartupAnimationDuration="${selected_duration_str%s}"
+                config "StartupAnimationDuration" "$StartupAnimationDuration"
+              fi
               ;;
           esac
           source $simplifyNext/symbol.sh
         done
         ;;
       Updates)
-        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch" "Auto update APKEditor on launch")
-        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "" "")
+        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch" "Auto update APKEditor on launch" "CLI release channel" "GMS release channel")
+        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "" "" "" "MicroG release channel")
         [ $isAndroid == true ] && { updatesOptions+=("Auto update Aapt2 on launch" "Auto update Termux on launch"); updatesDescriptions+=("" ""); }
         selected_up_opt=0
         while true; do
@@ -509,6 +559,34 @@ configure() {
             "Auto update APKEditor on launch")
               confirmPrompt "AutoUpdateAPKEditor" tfButtons "$AutoUpdateAPKEditor" && AutoUpdateAPKEditor=true || AutoUpdateAPKEditor=false
               config "AutoUpdateAPKEditor" "$AutoUpdateAPKEditor"
+              ;;
+            "CLI release channel")
+              case "$CliRelChl" in
+                Auto) selected_cli_rel_chl_idx=0 ;;
+                Latest) selected_cli_rel_chl_idx=1 ;;
+                Pre-release) selected_cli_rel_chl_idx=2 ;;
+              esac
+              channels=(Auto Latest Pre-release)
+              chnlDesc=("Let the script decide based on source prerelease settings" "The most recent, non-prerelease version of a CLI" "The CLI version is not yet ready for production")
+              if menu channels bButtons chnlDesc "" $selected_cli_rel_chl_idx; then
+                selected_cli_rel_chl_idx=$selected_option_idx
+                CliRelChl="${channels[selected_cli_rel_chl_idx]}"
+                config "CliRelChl" "$CliRelChl"
+              fi
+              ;;
+            "GMS release channel")
+              case "$GmsRelChl" in
+                Auto) selected_gms_rel_chl_idx=0 ;;
+                Latest) selected_gms_rel_chl_idx=1 ;;
+                Pre-release) selected_gms_rel_chl_idx=2 ;;
+              esac
+              channels=(Auto Latest Pre-release)
+              chnlDesc=("Let the script decide based on source prerelease settings" "The most recent, non-prerelease version of a MicroG" "The MicroG version is not yet ready for production")
+              if menu channels bButtons chnlDesc "" $selected_gms_rel_chl_idx; then
+                selected_gms_rel_chl_idx=$selected_option_idx
+                GmsRelChl="${channels[selected_gms_rel_chl_idx]}"
+                config "GmsRelChl" "$GmsRelChl"
+              fi
               ;;
             "Auto update Aapt2 on launch")
               confirmPrompt "AutoUpdateAapt2" tfButtons "$AutoUpdateAapt2" && AutoUpdateAapt2=true || AutoUpdateAapt2=false
@@ -565,11 +643,22 @@ configure() {
               ;;
             "Delete CLI")
               while true; do
-                clis=($(basename -a "$simplifyNext"/[0-9] 2>/dev/null))
-                if [ ${#clis[@]} -gt 0 ]; then
-                  menu clis bButtons || break
-                  cliv=${clis[selected_option_idx]}
-                  rm -rf "$simplifyNext/$cliv"
+                clis=($(jq -r '.[].cli' $simplifyNext/sources.json))
+                clivs=($(jq -r '.[].cliv' $simplifyNext/sources.json))
+                loc_clis=(); loc_clis_dir=()
+                for ((i=0; i<${#clis[@]}; i++)); do
+                  cli="${clis[i]}"; cliv="${clivs[i]}"
+                  [ "$cliv" != "null" ] && { _cliv="-$cliv"; loc_cli="${cli}$_cliv"; } || loc_cli="$cli"
+                  grep -q "$loc_cli" <<< "${loc_clis[@]}" && continue
+                  cliDir="$simplifyNext/${cli/\//-}"
+                  [ "$cliv" != "null" ] && cliDir+="$_cliv"
+                  [ -d $cliDir ] && { loc_clis+=("$loc_cli"); loc_clis_dir+=("$cliDir"); }
+                done
+                if [ ${#loc_clis[@]} -gt 0 ]; then
+                  unset selected_option_idx
+                  menu loc_clis bButtons loc_clis_dir || break
+                  loc_cli_dir="${loc_clis_dir[selected_option_idx]}"
+                  rm -rf "$loc_cli_dir"; sleep 0.1
                 else
                   break
                 fi
@@ -581,13 +670,13 @@ configure() {
                 existsSources=()
                 for source in "${sources[@]}"; do
                   if [ -d "$simplifyNext/$source" ]; then
-                    [ -n "$(find "$simplifyNext/$source" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' \) -print -quit)" ] && existsSources+=($source)
+                    [ -n "$(find "$simplifyNext/$source" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' -o -name '*-patches.reseam' \) -print -quit)" ] && existsSources+=($source)
                   fi
                 done
                 if [ ${#existsSources[@]} -gt 0 ]; then
                   menu existsSources bButtons || break
                   existsSource="${existsSources[selected_option_idx]}"
-                  find "$simplifyNext/$existsSource" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' \) -delete
+                  find "$simplifyNext/$existsSource" -maxdepth 1 -type f \( -name 'patches-*.rvp' -o -name 'patches-*.jar' -o -name 'patches-*.mpp' -o -name '*-patches.reseam' \) -delete
                   sleep 0.5
                 else
                   break
@@ -615,9 +704,10 @@ configure() {
               ;;
             "Delete MicroG")
               microgs=()
-              [ -d "$SimplUsr/ReVanced-GmsCore" ] && microgs+=("ReVanced/GmsCore")
-              [ -d "$SimplUsr/YT-Advanced-GmsCore" ] && microgs+=("YT-Advanced/GmsCore")
+              [ -d "$SimplUsr/fromhgbwithluv-GmsCore" ] && microgs+=("fromhgbwithluv/GmsCore")
               [ -d "$SimplUsr/inotia00-VancedMicroG" ] && microgs+=("inotia00/VancedMicroG")
+              [ -d "$SimplUsr/ReVanced-GmsCore" ] && microgs+=("ReVanced/GmsCore")
+              [ -d "$SimplUsr/Reseam-gmscore" ] && microgs+=("Reseam/gmscore")
               [ -d "$SimplUsr/MorpheApp-MicroG-RE" ] && microgs+=("MorpheApp/MicroG-RE")
               if [ ${#microgs[@]} -gt 0 ]; then
                 if menu microgs bButtons; then
@@ -630,14 +720,14 @@ configure() {
             "Delete Keystore")
               if [ -f "$simplifyNext/ks.keystore" ] && [ -f "$simplifyNext/ks.json" ]; then
                 storepass=$(jq -r '.storepass' "$simplifyNext/ks.json")
-              elif [ -f "$simplifyNext/ks.keystore" ] && [ ! -f "$simplifyNext/ks.json" ]; then
-                storepass="123456"
+              elif [ -f "$simplifyNext/ks.keystore" ] && [ -f "$simplifyNext/ks.p12" ] && [ ! -f "$simplifyNext/ks.json" ]; then
+                storepass="SimplifyNext"
               fi
               if [ -n "$storepass" ]; then
                 dlBCP
                 $keytool -list -v -keystore "$simplifyNext/ks.keystore" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -storepass "$storepass"
-                pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to delete this keystore?" "pButtons" "1" && response=Confirm || response=Cancel
-                [ "$response" == "Confirm" ] && rm -f "$simplifyNext/ks.keystore" "$simplifyNext/ks.json"
+                pButtons=("<Confirm>" "<Cancel>")
+                confirmPrompt "Are you sure you want to delete this keystore?" pButtons 1 && rm -f "$simplifyNext/ks.keystore" "$simplifyNext/ks.p12" "$simplifyNext/ks.json"
               fi
               ;;
             "Auto Delete Patcher Log After Successful Patching")
@@ -696,6 +786,7 @@ configure() {
                           [ $isDebian == true ] && { aptRemove "adb"; aptRemove "aapt"; }
                           [ $isArchLinux == true ] && yay -R android-sdk-build-tools --noconfirm
                           ([ $isFedora == true ] || [ $isOpenSUSE == true ] || [ $isAlpine == true ]) && rm -rf "$HOME/Android/Sdk/cmdline-tools/latest"
+                          if [ $isMacOS == true ]; then rmLimaVm; elif [ $isAndroid == true ]; then rmProotDistro; fi
                         ;;
                       esac
                       printf '\033[2J\033[3J\033[H'
@@ -713,14 +804,14 @@ configure() {
         done
         ;;
       Import)
-        importOptions=("Import Keystore" "Import Patch Selection" "Import sources.json" "Import Script Settings" "Restore Script")
-        importDescriptions=("Import Android Keystore" "Import Patch Selection from ReVanced Manager" "" "" "")
+        importOptions=("Import Keystore" "Import Patch Selections" "Import sources.json" "Import Script Settings" "Restore Script")
+        importDescriptions=("Import Android Keystore" "Import Patch Selections from Patch Manager" "" "" "")
         selected_import_opt=0
         while true; do
           menu importOptions bButtons importDescriptions "" "$selected_import_opt" && selected_import_opt=$selected_option_idx || break
           importOption="${importOptions[selected_import_opt]}"
           case "$importOption" in
-            "Import Patch Selection")
+            "Import Patch Selections")
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               existsSources=(); existsPatches=()
@@ -731,37 +822,42 @@ configure() {
                 source="${existsSources[selected_option_idx]}"
                 fileSelector "json"
                 if [ $? -eq 0 ]; then
-                  importPatchSelectionJson="$filePath" && unset filePath
-                  importPatchSelection
+                  importedSelectionsJson="$filePath" && unset filePath
+                  importSelections
                 fi
               fi
               ;;
             "Import Keystore")
-              pButtons=("<SimplifyNext>" "<External>"); confirmPrompt "Where was this keystore generated from?" "pButtons" && generatedby="SimplifyNext" || generatedby="External"
-              if [ "$generatedby" == "SimplifyNext" ]; then
-                pButtons=("<Automatically>" "<Manually>"); confirmPrompt "How did SimplifyNext create keystore?" "pButtons" && response="Auto" || response="Manually"
-                if [ "$response" == "Auto" ]; then
-                  fileSelector "keystore" && cp $filePath $simplifyNext/ks.keystore && unset filePath
+              pButtons=("<SimplifyNext>" "<External>")
+              if confirmPrompt "Where was this keystore generated from?" pButtons; then
+                pButtons=("<Automatically>" "<Manually>");
+                if confirmPrompt "How did SimplifyNext create keystore?" pButtons; then
+                  fileSelector "keystore" && cp $filePath $simplifyNext/ks.${filePath##*.} && unset filePath
                 else
-                  fileSelector "json" && cp $filePath $simplifyNext/ks.json && fileSelector "keystore" && cp $filePath $simplifyNext/ks.keystore && unset filePath
+                  fileSelector "json" && cp $filePath $simplifyNext/ks.json && fileSelector "keystore" && cp $filePath $simplifyNext/ks.${filePath##*.} && unset filePath
                 fi
               else
                 fileSelector "keystore"
                 if [ $? -eq 0 ]; then
                   keystorePath="$filePath" && unset filePath
                   read -r -p "alias: " alias
-                  read -r -p "CN: " CN
                   read -r -p "keypass: " keypass
                   read -r -p "storepass: " storepass
-                  if [ -n "$alias" ] && [ -n "$CN" ] && [ -n "$keypass" ] && [ -n "$storepass" ]; then
-                    dlBCP
-                    $keytool -list -v -keystore "$keystorePath" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -storepass "$storepass"
-                    if [ $? -eq 0 ]; then
-                      [ -f "$simplifyNext/ks.keystore" ] && rm -f "$simplifyNext/ks.keystore"
-                      [ -f "$simplifyNext/ks.json" ] && rm -f "$simplifyNext/ks.json"
-                      ksJson=$(jq -n --arg a "$alias" --arg c "$CN" --arg k "$keypass" --arg s "$storepass" '{"alias":$a,"CN":$c,"keypass":$k,"storepass":$s}')
+                  if [ -n "$alias" ] && [ -n "$keypass" ] && [ -n "$storepass" ]; then
+                    if [ "${keystorePath##*.}" == "keystore" ]; then
+                      dlBCP
+                      $keytool -list -v -keystore "$keystorePath" -storetype BKS -providerclass org.bouncycastle.jce.provider.BouncyCastleProvider -providerpath "$simplifyNext/bcprov-jdk18on-$latest.jar" -storepass "$storepass"
+                      exitCode=$?
+                      ([ $exitCode -eq 0 ] && [ -f "$simplifyNext/ks.keystore" ]) && rm -f "$simplifyNext/ks.keystore"
+                    elif [ "${keystorePath##*.}" == "p12" ]; then
+                      $keytool -list -v -keystore "$keystorePath" -storetype PKCS12 -storepass "$storepass"
+                      exitCode=$?
+                      ([ $exitCode -eq 0 ] && [ -f "$simplifyNext/ks.p12" ]) && rm -f "$simplifyNext/ks.p12"
+                    fi
+                    if [ $exitCode -eq 0 ]; then
+                      ksJson=$(jq -n --arg a "$alias" --arg k "$keypass" --arg s "$storepass" '{"alias":$a,"keypass":$k,"storepass":$s}')
                       jq <<< "$ksJson" > $simplifyNext/ks.json
-                      cp "$keystorePath" "$simplifyNext/ks.keystore"
+                      cp "$keystorePath" "$simplifyNext/ks.${keystorePath##*.}"
                     fi
                   fi
                 fi
@@ -774,14 +870,14 @@ configure() {
         done
         ;;
       Export)
-        exportOptions=("Export Keystore" "Export Patch Selection" "Export sources.json" "Export Script Settings" "Backup Script")
-        exportDescriptions=("Export Android Keystore" "Export Patch Selection for ReVanced Manager" "" "" "")
+        exportOptions=("Export Keystore" "Export Patch Selections" "Export sources.json" "Export Script Settings" "Backup Script")
+        exportDescriptions=("Export Android Keystore" "Export Patch Selections for Patch Manager" "" "" "")
         selected_export_opt=0
         while true; do
           menu exportOptions bButtons exportDescriptions "" "$selected_export_opt" && selected_export_opt=$selected_option_idx || break
           exportOption="${exportOptions[selected_export_opt]}"
           case "$exportOption" in
-            "Export Patch Selection")
+            "Export Patch Selections")
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               existsSources=(); existsPatches=()
@@ -790,11 +886,12 @@ configure() {
               done
               if menu existsSources bButtons existsPatches; then
                 source="${existsSources[selected_option_idx]}"
-                exportPatchSelection
+                exportSelections
               fi
               ;;
             "Export Keystore")
               [ -f "$simplifyNext/ks.keystore" ] && cp "$simplifyNext/ks.keystore" "$Download/ks.keystore"
+              [ -f "$simplifyNext/ks.p12" ] && cp "$simplifyNext/ks.p12" "$Download/ks.p12"
               [ -f "$simplifyNext/ks.json" ] && cp "$simplifyNext/ks.json" "$Download/ks.json"
               ;;
             "Export sources.json") cp "$simplifyNext/sources.json" "$Download/sources.json" ;;
@@ -804,7 +901,7 @@ configure() {
         done
         ;;
       Reset)
-        resetOptions=("Regenerate Keystore" "Reset Patch Selection" "Reset Patch Options" "Reset PatchSelection & PatchOptions" "Reset sources.json" "Reset Script Settings")
+        resetOptions=("Regenerate Keystore" "Reset Patch Selections" "Reset Patch Options" "Reset PatchSelections & PatchOptions" "Reset sources.json" "Reset Script Settings")
         selected_rst_opt=0
         while true; do
           menu resetOptions bButtons "" "" "$selected_rst_opt" && selected_rst_opt=$selected_option_idx || break
@@ -813,13 +910,15 @@ configure() {
             "Reset sources.json")
               pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset sources.json as default?" "pButtons" "1" && response=Confirm || response=Cancel
               [ "$response" == "Confirm" ] && { checkInternet && curl -sL -o "$simplifyNext/sources.json" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/next/sources.json"; } ;;
-            "Reset Patch Selection")
+            "Reset Patch Selections")
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
                 source="${sources[selected_option_idx]}"
+                cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
-                clivDir="$simplifyNext/$cliv"
+                cliDir="$simplifyNext/${cli/\//-}"
+                [ "$cliv" != "null" ] && cliDir+="-$cliv"
                 sourceDir="$simplifyNext/$source"
                 findAssets
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset only patch selection of “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
@@ -831,15 +930,17 @@ configure() {
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
                 source="${sources[selected_option_idx]}"
+                cli=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cli' $simplifyNext/sources.json)
                 cliv=$(jq -r --arg source "$source" '.[] | select(.source == $source) | .cliv' $simplifyNext/sources.json)
-                clivDir="$simplifyNext/$cliv"
+                cliDir="$simplifyNext/${cli/\//-}"
+                [ "$cliv" != "null" ] && cliDir+="-$cliv"
                 sourceDir="$simplifyNext/$source"
                 findAssets
                 pButtons=("<Confirm>" "<Cancel>"); confirmPrompt "Are you sure you want to reset only patch options of “${source}”?" "pButtons" "1" && response=Confirm || response=Cancel
                 [ "$response" == "Confirm" ] && resetPatchOptions
               fi
               ;;
-            "Reset PatchSelection & PatchOptions")
+            "Reset PatchSelections & PatchOptions")
               sources=($(jq -r '.[].source' $simplifyNext/sources.json))
               patches=($(jq -r '.[].patches' $simplifyNext/sources.json))
               if menu sources bButtons patches; then
@@ -855,8 +956,8 @@ configure() {
         done
         ;;
       Advanced)
-        advancedOptions=(DNS "Manage GitHub PAT" "Installation Options" "Show Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale ContinueOnError "Change Java Version" "Java Memory Limits")
-        advancedDescriptions=("Configure web address resolver" "increases gh api rate limit" "Install APKs on-device with advanced options" "Enable or disable universal patches across all applications" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Continue patching even if a patch fails" "" "")
+        advancedOptions=(DNS "Manage GitHost Access Token" "Installation Options" "Show & allow using Universal Patches" "Enable SimplifyNext Optional Features" "Search engine" RipLib RipDpi RipLocale ContinueOnError "Change Java Version" "Java Memory Limits")
+        advancedDescriptions=("Configure web address resolver" "increases gh api rate limit" "Install APKs on-device with advanced options" "Do not hide universal patches or prevent usage of them" "Enable / Disable SimplifyNext Optional Features" "Manage search engines for app version search" "Remove unused native libraries from patched apps" "Remove unused native dpi from stock split apks" "Remove unused native locale from stock split apks" "Continue patching even if a patch fails" "" "")
         selected_advanced_opt=0
         while true; do
           reloadConfig
@@ -892,7 +993,10 @@ configure() {
                 loadDns
               fi
               ;;
-            "Manage GitHub PAT") checkInternet && ghAuth ;;
+            "Manage GitHost Access Token")
+              devPlatfs=(GitHub GitLab Codeberg Gitea)
+              menu devPlatfs bButtons "" "" "${selected_dev_platf_idx:-0}" && { checkInternet && selected_dev_platf_idx="$selected_option_idx"; ghAuth "${devPlatfs[selected_dev_platf_idx]}"; }
+              ;;
             RipLib)
               confirmPrompt "RipLib" "tfButtons" "$RipLib" && RipLib=true || RipLib=false
               config "RipLib" "$RipLib"
@@ -912,9 +1016,9 @@ configure() {
               confirmPrompt "ContinueOnError" "tfButtons" "$ContinueOnError" && ContinueOnError=true || ContinueOnError=false
               config "ContinueOnError" "$ContinueOnError"
               ;;
-            "Show Universal Patches")
-              confirmPrompt "Show Universal Patches" "tfButtons" "$ShowUniversalPatches" && ShowUniversalPatches=true || ShowUniversalPatches=false
-              config "ShowUniversalPatches" "$ShowUniversalPatches"
+            "Show & allow using Universal Patches")
+              confirmPrompt "Show Universal Patches" "tfButtons" "$AllowUniversalPatches" && AllowUniversalPatches=true || AllowUniversalPatches=false
+              config "AllowUniversalPatches" "$AllowUniversalPatches"
               ;;
             "Enable SimplifyNext Optional Features")
               confirmPrompt "Enable SimplifyNext Optional Features" "tfButtons" "$EnableOptionalFeatures" && EnableOptionalFeatures=true || EnableOptionalFeatures=false
@@ -986,7 +1090,14 @@ configure() {
                     ;;
                   Manually)
                     read -r -p "JvmHeapSize(MB): " -i "512" -e ManHeapSize
-                    [ -n "$ManHeapSize" ] && { JvmHeapSize="$ManHeapSize"; config "JvmHeapSize" "$JvmHeapSize"; }
+                    if [ -n "$ManHeapSize" ]; then
+                      if [ $ManHeapSize -gt $MaxHeapSize ]; then
+                        echo -e "$notice You allocated more RAM to the JVM than the system provides!! Once the JVM uses more than available RAM, the kernel's OOM killer terminates the patching process."
+                        pButtons=("<${ManHeapSize}M>" "<${MaxHeapSize}M>")
+                        confirmPrompt "Please select a JVM heap size" pButtons 1 || ManHeapSize="$MaxHeapSize"
+                      fi
+                      JvmHeapSize="$ManHeapSize"; config "JvmHeapSize" "$JvmHeapSize"
+                    fi
                     ;;
                 esac
               fi
@@ -1114,8 +1225,8 @@ configure() {
               echo "Made with ❤️  in India"
               #echo "Script Version   : $localVersion"  # YYYYMMDDHHMM
               echo "Script Version   : ${localVersion:0:4} ${localVersion:4:2} ${localVersion:6:2} ${localVersion:8:2} ${localVersion:10:2}"  # YYYY MM DD HH MM
-              echo "Bash             : $(bash --version | head -1 | awk '{print $4}')"
-              echo "Java             : $(java --version | head -1 | awk '{print $2}')"
+              echo "Bash Version     : $(bash --version | head -1 | awk '{print $4}')"
+              echo "Java Version     : $(java --version | head -1 | awk '{print $2}')"
               hostInfo
               echo; read -p "Press Enter to continue..."; printf '\033[?25h'
               ;;
@@ -1125,8 +1236,8 @@ configure() {
               #echo "Script Version : $localVersion"  # YYYYMMDDHHMM
               echo "Script Version : ${localVersion:0:4} ${localVersion:4:2} ${localVersion:6:2} ${localVersion:8:2} ${localVersion:10:2}"  # YYYY MM DD HH MM
               [ $isAndroid == true ] && echo "TERMUX_VERSION : $TERMUX_VERSION"
-              echo "Bash           : $(bash --version | head -1 | awk '{print $4}')"
-              echo "Java           : $(java --version | head -1 | awk '{print $2}')"
+              echo "Bash Version   : $(bash --version | head -1 | awk '{print $4}')"
+              echo "Java Version   : $(java --version | head -1 | awk '{print $2}')"
               deviceInfo
               [ -n "$serial" ] && echo "Serial         : $serial"
               echo; read -p "Press Enter to continue..."; printf '\033[?25h'

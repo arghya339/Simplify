@@ -4,9 +4,9 @@
 
 fetchAppsInfo() {
   echo -e "$running Fetching apps info from APKMirror.."
-  compatiblePackagesJson=$(jq '[.[] | select(.compatiblePackages != null) | .compatiblePackages | if type == "array" then .[] else empty end | if (.name | type) == "string" then {package: .name, targets: [((if (.versions | type) == "array" then .versions else [] end)[] | select(. != null) | {version: ., versionCodes: null})]} else {package: .versions.packageName, targets: [(.versions.targets[]? | select(.version != null) | {version: .version, versionCodes: (.versionCodes // null)})]} end] | map(select(.package != null)) | group_by(.package) | map({package: .[0].package, vtargets: ([.[].targets[]] | if length == 0 then null else (group_by(.version) | map({version: .[0].version, versionCodes: ([.[].versionCodes | select(. != null)] | if length > 0 then add else null end)})) end)})' "$patchesJson")
+  compatiblePackagesJson=$(jq '[.[] | if .compatiblePackages != null then .compatiblePackages | if type == "array" then .[] else empty end | if (.name | type) == "string" then {package: .name, targets: [((if (.versions | type) == "array" then .versions else [] end)[] | select(. != null) | {version: ., versionCodes: null})]} else {package: .versions.packageName, targets: [(.versions.targets[]? | select(.version != null) | {version: .version, versionCodes: (.versionCodes // null)})]} end elif .compatibility.packages != null then .compatibility.packages[] | . as $pkg | {package: .package, targets: [((if (.versions | type) == "array" then .versions else [] end)[] | select(. != null) | {version: ., versionCodes: ($pkg.version_codes // null)})]} else empty end] | map(select(.package != null)) | group_by(.package) | map({package: .[0].package, vtargets: ([.[].targets[]] | if length == 0 then null else (group_by(.version) | map({version: .[0].version, versionCodes: ([.[].versionCodes | select(. != null) | if type == "array" then .[] else . end] | unique | if length > 0 then . else null end)})) end)})' "$patchesJson")
   packages=($(jq -r ".[].package" <<< "$compatiblePackagesJson"))
-  
+
   maxItems=100  # APKMirror rest api pnames parameters support max 100 items, if pnames contain more than 100 items rest response rest_too_many_items with 400 error code.
   declare -a exists_pname not_exists_pname itemsName appLink
   for ((i=0; i<${#packages[@]}; i+=maxItems)); do
@@ -22,7 +22,7 @@ fetchAppsInfo() {
     mapfile -t -O "${#itemsName[@]}" itemsName < <(jq -r '.data[] | select(.exists == true) | .app.name' <<< "$RESPONSE_JSON")
     mapfile -t -O "${#appLink[@]}" appLink < <(jq -r '.data[] | select(.exists == true) | "https://apkmirror.com\(.app.link)"' <<< "$RESPONSE_JSON")
   done
-  echo -e "$info totalApps: $totalPackages\n$good found: ${#exists_pname[@]}\n$notice not-found: ${#not_exists_pname[@]}"
+  echo -e "$info totalApps: ${#packages[@]}\n$good found: ${#exists_pname[@]}\n$notice not-found: ${#not_exists_pname[@]}"
 
   declare -a appName versions
   for i in ${!exists_pname[@]}; do

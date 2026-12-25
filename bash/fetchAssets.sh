@@ -3,22 +3,33 @@
 # Copyright (C) 2026, Arghyadeep Mondal <github.com/arghya339>
 
 fetchAssets() {
-  if [ $cliv -eq 3 ] || [ $cliv -eq 4 ]; then
+  if [ "$cliv" != "null" ]; then
     repositorySlugs=($cli $patches $patches $integrations)
     exts=(".jar" ".jar" ".json" ".apk")
-    [ $cliv -eq 3 ] && dlUrl="https://github.com/inotia00/revanced-cli/releases/download/v3.1.4/revanced-cli-3.1.4-all.jar" || dlUrl="https://github.com/inotia00/revanced-cli/releases/download/v4.6.2/revanced-cli-4.6.2-all.jar"
-    assetsPath="$clivDir/$(basename "$dlUrl" 2>/dev/null)"
+    [ "$cliv" == "3.1.4" ] && dlUrl="https://github.com/inotia00/revanced-cli/releases/download/v3.1.4/revanced-cli-3.1.4-all.jar" || dlUrl="https://github.com/inotia00/revanced-cli/releases/download/v4.6.2/revanced-cli-4.6.2-all.jar"
+    assetsPath="$cliDir/$(basename "$dlUrl" 2>/dev/null)"
     [ ! -f "$assetsPath" ] && dl "aria2" "$dlUrl" "$assetsPath"
     assetsPaths=("$assetsPath") && unset assetsPath
   else
-    if [ $cliv -eq 2 ]; then
+    if [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
       repositorySlugs=($cli $patches $patches $integrations)
       exts=(".jar" ".jar" ".json" ".apk")
     else
       repositorySlugs=($cli $patches)
-      [ $cliv -eq 6 ] && exts=(".jar" ".mpp") || exts=(".jar" ".rvp")
+      if [ "$cli" == "MorpheApp/morphe-desktop" ]; then
+        exts=(".jar" ".mpp")
+      elif [ "$cli" == "Reseam/reseam" ]; then
+        exts=("reseam-linux-x64" ".reseam")
+      elif [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
+        exts=(".jar" ".rvp")
+      fi
     fi
-    [ "$cli" == "ReVanced/revanced-cli" ] && dlgh "${repositorySlugs[0]}" "true" "${exts[0]}" "$clivDir" || dlgh "${repositorySlugs[0]}" "$prereleases" "${exts[0]}" "$clivDir"
+    case "$CliRelChl" in
+      Auto) pre_rel_cli="$prereleases" ;;
+      Latest) pre_rel_cli=false ;;
+      Pre-release) pre_rel_cli=true ;;
+    esac
+    [ "$cli" == "ReVanced/revanced-cli" ] && dlgh "${repositorySlugs[0]}" "true" "${exts[0]}" "$cliDir" || dlgh "${repositorySlugs[0]}" "$pre_rel_cli" "${exts[0]}" "$cliDir"
     assetsPaths=("$assetsPath") && unset assetsPath
   fi
   for ((i=1; i<${#repositorySlugs[@]}; i++)); do
@@ -40,11 +51,20 @@ fetchAssets() {
         dl "curl" "$downloadURL" "$assetsPath"
       fi
     else
-      dlgh "${repositorySlugs[i]}" "$prereleases" "${exts[i]}" "$sourceDir"
+      if [ "${repositorySlugs[i]}" == "$patches" ]; then
+        case "$dn" in
+          "github.com") dlgh "${repositorySlugs[i]}" "$prereleases" "${exts[i]}" "$sourceDir" ;;
+          "gitlab.com") dlglab "${repositorySlugs[i]}" "${exts[i]}" "$sourceDir" ;;
+          "codeberg.org") dlcb "${repositorySlugs[i]}" "$prereleases" "${exts[i]}" "$sourceDir" ;;
+          "gitea.com") dlgt "${repositorySlugs[i]}" "$prereleases" "${exts[i]}" "$sourceDir" ;;
+        esac
+      else
+        dlgh "${repositorySlugs[i]}" "$prereleases" "${exts[i]}" "$sourceDir"
+      fi
     fi
     assetsPaths+=("$assetsPath") && unset assetsPath
   done
-  if [ $cliv -lt 5 ]; then
+  if [ "$cliv" != "null" ] || [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
     cliPath="${assetsPaths[0]}"
     patchesPath="${assetsPaths[1]}"
     patchesJsonPath="${assetsPaths[2]}"
@@ -54,9 +74,18 @@ fetchAssets() {
     patchesPath="${assetsPaths[1]}"
   fi
   patchesJson="$sourceDir/patches.json"
-  if [ $cliv -ge 5 ]; then
+  if [ "$cliv" == "null" ] && [ "$cli" != "inotia00/revanced-cli-arsclib" ]; then
     if [ "$cli" == "inotia00/revanced-cli" ]; then
       java -jar $cliPath patches $patchesPath -p $patchesJson
+    elif [ "$cli" == "Reseam/reseam" ]; then
+      chmod +x $cliPath
+      if [ $isMacOS == true ]; then
+        limactl shell ubuntu -- $cliPath bundle list $patchesPath --json | jq -r '.patches' > $patchesJson
+      elif [ $isAndroid == true ]; then
+        proot-distro login ubuntu -- bash -c "$cliPath bundle list $patchesPath --json" | jq -r '.patches' > $patchesJson
+      else
+        $cliPath bundle list $patchesPath --json | jq -r '.patches' > $patchesJson
+      fi
     else
       [ "$prereleases" == true ] && patchesjson=$(sed -E 's/(main|revanced-extended|arsclib-old|stable)/dev/g' <<< "$patchesjson")  # replace main, revanced-extended, arsclib-old, or stable with dev
       curl -sL "$patchesjson" | jq -r '.patches' > $patchesJson
@@ -66,21 +95,27 @@ fetchAssets() {
 }
 
 findAssets() {
-  if [ $cliv -eq 3 ] || [ $cliv -eq 4 ]; then
+  if [ "$cliv" != "null" ]; then
     filePattern=("revanced-cli-*-all.jar" "revanced-patches-*.jar" "revanced-integrations-*.apk")
-    [ $cliv -eq 3 ] && assetsPaths=("$clivDir/revanced-cli-3.1.4-all.jar") || assetsPath=("$clivDir/revanced-cli-4.6.2-all.jar")
+    [ "$cliv" == "3.1.4" ] && assetsPaths=("$cliDir/revanced-cli-3.1.4-all.jar") || assetsPath=("$cliDir/revanced-cli-4.6.2-all.jar")
   else
-    if [ $cliv -eq 2 ]; then
+    if [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
       filePattern=("revanced-cli-*-all.jar" "revanced-patches-*.jar" "revanced-integrations-*.apk")
     else
-      [ $cliv -eq 6 ] && filePattern=("morphe-desktop-*-all.jar" "patches-*.mpp") || filePattern=("revanced-cli-*-all.jar" "patches-*.rvp")
+      if [ "$cli" == "MorpheApp/morphe-desktop" ]; then
+        filePattern=("morphe-desktop-*-all.jar" "patches-*.mpp")
+      elif [ "$cli" == "Reseam/reseam" ]; then
+        filePattern=("reseam-*" "patches-*.reseam")
+      elif [ "$cli" == "ReVanced/revanced-cli" ] || [ "$cli" == "inotia00/revanced-cli" ]; then
+        filePattern=("revanced-cli-*-all.jar" "patches-*.rvp")
+      fi
     fi
-    assetsPaths=("$(find "$clivDir" -type f -name "${filePattern[0]}" -print -quit)")
+    assetsPaths=("$(find "$cliDir" -type f -name "${filePattern[0]}" -print -quit)")
   fi
   for ((i=1; i<${#filePattern[@]}; i++)); do
     assetsPaths+=("$(find "$sourceDir" -type f -name "${filePattern[i]}" -print -quit)")
   done
-  if [ $cliv -lt 5 ]; then
+  if [ "$cliv" != "null" ] || [ "$cli" == "inotia00/revanced-cli-arsclib" ]; then
     cliPath="${assetsPaths[0]}"
     patchesPath="${assetsPaths[1]}"
     integrationsPath="${assetsPaths[2]}"

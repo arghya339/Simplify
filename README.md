@@ -87,6 +87,42 @@
 * **🏗️ Build Patches:** Build patches directly from source code on your computer.
 * **✨ More:** and many more... 🙃
 
+## Supported OS
+
+- [x] Android
+
+- [x] macOS
+
+- [x] Linux
+
+- [ ] Windows
+
+## Supported CLI
+
+- [ ] [Reseam/reseam](https://github.com/Reseam/reseam/releases/latest)
+
+- [x] [MorpheApp/morphe-desktop](https://github.com/MorpheApp/morphe-desktop/releases/latest)
+
+- [x] [inotia00/revanced-cli](https://github.com/inotia00/revanced-cli/releases/latest)
+
+- [x] [ReVanced/revanced-cli](https://github.com/ReVanced/revanced-cli/releases/latest)
+
+- [x] [inotia00/revanced-cli-4.6.2](https://github.com/inotia00/revanced-cli/releases/tag/v4.6.2)
+
+- [x] [inotia00/revanced-cli-3.1.4](https://github.com/inotia00/revanced-cli/releases/tag/v3.1.4)
+
+- [x] [inotia00/revanced-cli-arsclib](https://github.com/inotia00/revanced-cli-arsclib/releases/latest)
+
+## Supported GitHost
+
+- [x] [GitHub](https://github.com/)
+
+- [x] [GitLab](https://gitlab.com/)
+
+- [x] [Codeberg](https://codeberg.org/)
+
+- [x] [Gitea](https://gitea.com/)
+
 ## 🛠 Installation & Usage
 
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white) ![macOS](https://img.shields.io/badge/mac%20os-000000?style=for-the-badge&logo=macos&logoColor=F0F0F0) ![Fedora](https://img.shields.io/badge/Fedora-294172?style=for-the-badge&logo=fedora&logoColor=white) ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)![Debian](https://img.shields.io/badge/Debian-D70A53?style=for-the-badge&logo=debian&logoColor=white)![Linux Mint](https://img.shields.io/badge/Linux%20Mint-87CF3E?style=for-the-badge&logo=Linux%20Mint&logoColor=white)![Pop!\_OS](https://img.shields.io/badge/Pop!_OS-48B9C7?style=for-the-badge&logo=Pop!_OS&logoColor=white)![Zorin OS](https://img.shields.io/badge/-Zorin%20OS-%2310AAEB?style=for-the-badge&logo=zorin&logoColor=white)![Kali](https://img.shields.io/badge/Kali-268BEE?style=for-the-badge&logo=kalilinux&logoColor=white) ![Arch](https://img.shields.io/badge/Arch%20Linux-1793D1?logo=arch-linux&logoColor=fff&style=for-the-badge)![Manjaro](https://img.shields.io/badge/Manjaro-35BF5C?style=for-the-badge&logo=Manjaro&logoColor=white) ![openSUSE](https://img.shields.io/badge/openSUSE-%2364B345?style=for-the-badge&logo=openSUSE&logoColor=white) ![Alpine Linux](https://img.shields.io/badge/Alpine_Linux-%230D597F.svg?style=for-the-badge&logo=alpine-linux&logoColor=white)

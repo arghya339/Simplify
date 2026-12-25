@@ -249,7 +249,7 @@ downloadApp() {
   echo -e "$running Downloading ${Red}$fileName${Reset} from ${Blue}$dlLink${Reset}"
   while true; do
     if [ "$dlUtility" == "curl" ]; then
-      curl -L -C - --progress-bar -o "$filePath" "$dlLink"
+      curl -L ${dohArg[@]} -C - --progress-bar -o "$filePath" "$dlLink"
       dlExitStatus=$?
     elif [ "$dlUtility" == "aria2" ]; then
       ariaCmd=(aria2c -x 16 -s 16 --console-log-level=error --summary-interval=0 --download-result=hide -c -d "$(dirname "$filePath" 2>/dev/null)" -o "$fileName" -U "User-Agent: $USER_AGENT" --header="Referer: $variantLink" ${ipArg[@]} "$dlLink")

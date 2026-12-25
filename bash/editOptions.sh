@@ -3,44 +3,41 @@
 # Copyright (C) 2026, Arghyadeep Mondal <github.com/arghya339>
 
 editOptions() {
-  if [ "$ShowUniversalPatches" == true ]; then
-    mapfile -t patchNamesContainOptions < <(jq -r --arg pkg "$package" '.[] | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | select(.options | length > 0) | .name' $sourceDir/patches-$patchesVersion.json)
-    mapfile -t patchDescriptionsContainOptions < <(jq -r --arg pkg "$package" '.[] | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | select(.options | length > 0) | .description' $sourceDir/patches-$patchesVersion.json)
+  if [ $AllowUniversalPatches == true ]; then
+    mapfile -t patchesNamesContainOptions < <(jq -r --arg pkg "$package" '.[] | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end))) or ((.compatibility.packages // []) | any(.package? == $pkg))) | select((.options // []) | length > 0) | .name' $sourceDir/patches-$patchesVersion.json)
+    mapfile -t patchesDescContainOptions < <(jq -r --arg pkg "$package" '.[] | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end))) or ((.compatibility.packages // []) | any(.package? == $pkg))) | select((.options // []) | length > 0) | .description' $sourceDir/patches-$patchesVersion.json)
   else
-    mapfile -t patchNamesContainOptions < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | select(.options | length > 0) | .name' $sourceDir/patches-$patchesVersion.json)
-    mapfile -t patchDescriptionsContainOptions < <(jq -r --arg pkg "$package" '.[] | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | select(.options | length > 0) | .description' $sourceDir/patches-$patchesVersion.json)
+    mapfile -t patchesNamesContainOptions < <(jq -r --arg pkg "$package" '.[] | select(((.options // []) | length > 0) and (.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .name' $sourceDir/patches-$patchesVersion.json)
+    mapfile -t patchesDescContainOptions < <(jq -r --arg pkg "$package" '.[] | select(((.options // []) | length > 0) and (.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .description' $sourceDir/patches-$patchesVersion.json)
   fi
   selected_pn=0
   while true; do
-    if [ ${#patchNamesContainOptions[@]} -gt 0 ]; then
-      if menu patchNamesContainOptions edbButtons patchDescriptionsContainOptions "" $selected_pn; then
+    if [ ${#patchesNamesContainOptions[@]} -gt 0 ]; then
+      if menu patchesNamesContainOptions edbButtons patchesDescContainOptions "" $selected_pn; then
         [ $selected_button_idx -eq 1 ] && return 0
         selected_pn=$selected_option_idx
-        patchNamecontainOptions="${patchNamesContainOptions[selected_pn]}"
-        if [ "$ShowUniversalPatches" == true ]; then
-          mapfile -t patchNameOptionsKeys < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
+        patchesContainOptions="${patchesNamesContainOptions[selected_pn]}"
+        if [ $AllowUniversalPatches == true ]; then
+          mapfile -t patchesOptionsTitles < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and (.compatibility == null)) or ((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg))) | .options[] | (if .name then .name else .title end)' $sourceDir/patches-$patchesVersion.json)
+          mapfile -t patchesOptionsDesc < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and (.compatibility == null)) or ((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg))) | .options[].description' $sourceDir/patches-$patchesVersion.json)
+          mapfile -t patchesOptionsKeys < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and (.compatibility == null)) or ((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg))) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
         else
-          mapfile -t patchNameOptionsKeys < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
-        fi
-        if [ "$ShowUniversalPatches" == true ]; then
-          mapfile -t patchNameOptionsTitles < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | (if .name then .name else .title end)' $sourceDir/patches-$patchesVersion.json)
-          mapfile -t patchNameOptionsDescriptions < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[].description' $sourceDir/patches-$patchesVersion.json)
-        else
-          mapfile -t patchNameOptionsTitles < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | (if .name then .name else .title end)' $sourceDir/patches-$patchesVersion.json)
-          mapfile -t patchNameOptionsDescriptions < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" '.[] | select(.name == $pn) | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[].description' $sourceDir/patches-$patchesVersion.json)
+          mapfile -t patchesOptionsTitles < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .options[] | (if .name then .name else .title end)' $sourceDir/patches-$patchesVersion.json)
+          mapfile -t patchesOptionsDesc < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .options[].description' $sourceDir/patches-$patchesVersion.json)
+          mapfile -t patchesOptionsKeys < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" '.[] | select(.name == $pn) | select((.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .options[] | (if .key then .key else .name end)' $sourceDir/patches-$patchesVersion.json)
         fi
         selected_o=0
         while true; do
-          if [ ${#patchNameOptionsTitles[@]} -gt 0 ]; then
-            if menu patchNameOptionsTitles ebButtons patchNameOptionsDescriptions "" $selected_o; then
+          if [ ${#patchesOptionsTitles[@]} -gt 0 ]; then
+            if menu patchesOptionsTitles ebButtons patchesOptionsDesc "" $selected_o; then
               selected_o=$selected_option_idx
-              patchNameOptionsKey="${patchNameOptionsKeys[selected_o]}"
-              if [ "$ShowUniversalPatches" == true ]; then
-                mapfile -t pairedOptions < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | if .values then (.values | to_entries[] | "\(.key)|\(.value)") else empty end' "$sourceDir/patches-$patchesVersion.json")
-                optionsDefaultValue=$(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | .default' $sourceDir/patches-$patchesVersion.json)
+              patchesOptionsKey="${patchesOptionsKeys[selected_o]}"
+              if [ $AllowUniversalPatches == true ]; then
+                mapfile -t pairedOptions < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" --arg k "$patchesOptionsKey" '.[] | select(.name == $pn) | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end))) or ((.compatibility.packages // []) | any(.package? == $pkg))) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | if .values then (.values | to_entries[] | "\(.key)|\(.value)") elif .presets then (.presets[] | "\(.label)|\(.value.value // .value)") else empty end' $sourceDir/patches-$patchesVersion.json)
+                optionsDefaultValue=$(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select((.compatibility.kind == "universal") or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end))) or ((.compatibility.packages // []) | any(.package? == $pkg))) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | (.default // .default_value.value // .default_value // empty)' $sourceDir/patches-$patchesVersion.json)
               else
-                mapfile -t pairedOptions < <(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | if .values then (.values | to_entries[] | "\(.key)|\(.value)") else empty end' "$sourceDir/patches-$patchesVersion.json")
-                optionsDefaultValue=$(jq -r --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg k "$patchNameOptionsKey" '.[] | select(.name == $pn) | select(any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | .default' $sourceDir/patches-$patchesVersion.json)
+                mapfile -t pairedOptions < <(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" --arg k "$patchesOptionsKey" '.[] | select(.name == $pn) | select((.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | if .values then (.values | to_entries[] | "\(.key)|\(.value)") elif .presets then (.presets[] | "\(.label)|\(.value.value // .value)") else empty end' $sourceDir/patches-$patchesVersion.json)
+                optionsDefaultValue=$(jq -r --arg pkg "$package" --arg pn "$patchesContainOptions" --arg k "$patchesOptionsKey" '.[] | select(.name == $pn) | select((.compatibility.kind != "universal") and (((.compatiblePackages // []) | any(if (.name? | type) == "string" then .name == $pkg else .versions | if type == "object" then .packageName == $pkg elif type == "array" then any(.[].packageName? == $pkg) else false end end)) or ((.compatibility.packages // []) | any(.package? == $pkg)))) | .options[] | select((.name // "") == $k or (.key // "") == $k or (.title // "") == $k) | (.default // .default_value.value // .default_value // empty)' $sourceDir/patches-$patchesVersion.json)
               fi
               optionsKeys=(); optionsKeyValues=()
               for pair in "${pairedOptions[@]}"; do
@@ -48,7 +45,7 @@ editOptions() {
                 optionsKeyValues+=("${pair##*|}")
               done
               # Add: VancedMicroG as gmsCoreVendorGroupId
-              if [[ "$patchNameOptionsKey" == "gmsCoreVendorGroupId" ]]; then
+              if [[ "$patchesOptionsKey" == "gmsCoreVendorGroupId" ]]; then
                 if ! printf '%s\n' "${optionsKeyValues[@]}" | grep -q "^com.mgoogle$"; then
                   optionsKeys+=("VancedMicroG")
                   optionsKeyValues+=("com.mgoogle")
@@ -58,20 +55,20 @@ editOptions() {
               # ReVanced: YouTube & YT Music Launcher Icon - "Custom icon"; YouTube Header Icon - "Custom header logo"; YT Music Header Icon - N/A
               # RVX/RVE: YouTube & YT Music Launcher Icon - "appIcon"; YouTube & YT Music Header Icon - "customHeader"
               # Morphe: YouTube & YT Music Launcher Icon - "customIcon"; YouTube & YT Music Header Icon - "custom"
-              if [ "$patchNameOptionsKey" == "Custom icon" ] || [ "$patchNameOptionsKey" == "Custom header logo" ] || [ "$patchNameOptionsKey" == "appIcon" ] || [ "$patchNameOptionsKey" == "customHeader" ] || [ "$patchNameOptionsKey" == "customIcon" ] || [ "$patchNameOptionsKey" == "custom" ]; then
+              if [ "$patchesOptionsKey" == "Custom icon" ] || [ "$patchesOptionsKey" == "Custom header logo" ] || [ "$patchesOptionsKey" == "appIcon" ] || [ "$patchesOptionsKey" == "customHeader" ] || [ "$patchesOptionsKey" == "customIcon" ] || [ "$patchesOptionsKey" == "custom" ]; then
                 IconNames=(GoogleFamily Pink); icon_names=(google_family pink)
                 [ "$patches" == "inotia00/revanced-patches" ] && { IconNames+=(VancedLight); icon_names+=(vanced_light); }
                 ([ "$patches" == "ReVanced/revanced-patches" ] || [ "$patches" == "MorpheApp/morphe-patches" ]) && { IconNames+=(VancedLight RevancifyBlue); icon_names+=(vanced_light revancify_blue); }
                 [ "$package" == "com.google.android.youtube" ] && for=youtube || for=music
                 if [ "$patches" == "ReVanced/revanced-patches" ]; then
                   base=revanced_branding
-                  [ "$patchNameOptionsKey" == "Custom icon" ] && type=launcher || type=header
+                  [ "$patchesOptionsKey" == "Custom icon" ] && type=launcher || type=header
                 elif [ "$patches" == "MorpheApp/morphe-patches" ]; then
                   base=morphe_branding
-                  [ "$patchNameOptionsKey" == "customIcon" ] && type=launcher || type=header
+                  [ "$patchesOptionsKey" == "customIcon" ] && type=launcher || type=header
                 else
                   base=branding
-                  [ "$patchNameOptionsKey" == "appIcon" ] && type=launcher || type=header
+                  [ "$patchesOptionsKey" == "appIcon" ] && type=launcher || type=header
                 fi
                 for i in "${!icon_names[@]}"; do
                   if ! printf '%s\n' "${optionsKeyValues[@]}" | grep -q "^$SimplUsr/.$base/$for/$type/${icon_names[i]}$"; then
@@ -97,27 +94,26 @@ editOptions() {
                 optionsKeys+=("Custom value")
                 optionsKeyValues+=("")
               fi
-              keys=()
-              selected_k=
+              keys=(); selected_k_idx=""
               for ((i=0; i<${#optionsKeys[@]}; i++)); do
-                [ "${optionsKeyValues[i]}" == "$optionsDefaultValue" ] && { keys+=("${optionsKeys[i]} (Default)"); selected_k=${selected_k:-$i}; } || keys+=("${optionsKeys[i]}")
+                [ "${optionsKeyValues[i]}" == "$optionsDefaultValue" ] && { keys+=("${optionsKeys[i]} (Default)"); selected_k_idx=${selected_k:-$i}; } || keys+=("${optionsKeys[i]}")
               done
-              if menu keys ebButtons optionsKeyValues "" $selected_k; then
-                key="${keys[selected_option_idx]}"
-                optionsKeyValue="${optionsKeyValues[selected_option_idx]}"
+              if menu keys ebButtons optionsKeyValues "" $selected_k_idx; then
+                selected_k_idx=$selected_option_idx
+                key="${keys[selected_k_idx]}"
+                optionsKeyValue="${optionsKeyValues[selected_k_idx]}"
                 key="${key%% (Default)}"
                 if [ "$key" == "Custom value" ]; then
-                  read -r -p $'\e[1m'"$patchNameOptionsKey: "$'\e[0m' -i "$optionsDefaultValue" -e customValue
+                  read -r -p $'\e[1m'"$patchesOptionsKey: "$'\e[0m' -i "$optionsDefaultValue" -e customValue
                   [ -n "$customValue" ] && optionsKeyValue="$customValue" || optionsKeyValue="$optionsDefaultValue"
                 fi
                 [[ "$optionsKeyValue" != "true" && "$optionsKeyValue" != "false" ]] && optionsKeyValue=$(jq -n --arg v "$optionsKeyValue" '$v')
-                if [ "$ShowUniversalPatches" == "true" ]; then
-                  jq --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg opt "$patchNameOptionsKey" --argjson v "$optionsKeyValue" 'map(if .name == $pn and ((.compatiblePackages == null) or any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) then .options |= map(if (.name // "") == $opt or (.key // "") == $opt or (.title // "") == $opt then .default = $v else . end) else . end)' $sourceDir/patches-$patchesVersion.json > tmp.json && mv tmp.json $sourceDir/patches-$patchesVersion.json
+                if [ $AllowUniversalPatches == true ]; then
+                  jq --arg pkg "$package" --arg pn "$patchesContainOptions" --arg opt "$patchesOptionsKey" --argjson v "$optionsKeyValue" 'map(if .name == $pn and ((.compatibility.kind == "universal") or ((.compatiblePackages == null) and ((.compatibility.packages // []) | length == 0)) or any((.compatiblePackages // [])[]; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end) or any((.compatibility.packages // [])[]; .package? == $pkg)) then .options |= map(if (.name // "") == $opt or (.key // "") == $opt or (.title // "") == $opt then .default = $v | (if (.default_value? | type) == "object" then .default_value.value = $v else . end) else . end) else . end)' $sourceDir/patches-$patchesVersion.json > tmp.json && mv tmp.json $sourceDir/patches-$patchesVersion.json
                 else
-                  jq --arg pkg "$package" --arg pn "$patchNamecontainOptions" --arg opt "$patchNameOptionsKey" --argjson v "$optionsKeyValue" 'map(if .name == $pn and (any(.compatiblePackages[]?; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end)) then .options |= map(if (.name // "") == $opt or (.key // "") == $opt or (.title // "") == $opt then .default = $v else . end) else . end)' $sourceDir/patches-$patchesVersion.json > tmp.json && mv tmp.json $sourceDir/patches-$patchesVersion.json
+                  jq --arg pkg "$package" --arg pn "$patchesContainOptions" --arg opt "$patchesOptionsKey" --argjson v "$optionsKeyValue" 'map(if .name == $pn and (.compatibility.kind != "universal") and (any((.compatiblePackages // [])[]; if .name? and (.name|type)=="string" then .name == $pkg else .versions | if type=="object" then .packageName == $pkg elif type=="array" then any(.[].packageName? == $pkg) else false end end) or any((.compatibility.packages // [])[]; .package? == $pkg)) then .options |= map(if (.name // "") == $opt or (.key // "") == $opt or (.title // "") == $opt then .default = $v | (if (.default_value? | type) == "object" then .default_value.value = $v else . end) else . end) else . end)' $sourceDir/patches-$patchesVersion.json > tmp.json && mv tmp.json $sourceDir/patches-$patchesVersion.json
                 fi
-                echo "$patchNameOptionsKey: $optionsKeyValue"
-                sleep 3
+                echo -e "$patchesOptionsKey: $optionsKeyValue\n"; read -p "Press Enter to continue..."
               fi
             else
               break
