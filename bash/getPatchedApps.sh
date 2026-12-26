@@ -57,7 +57,7 @@ dlApps() {
 
 dlPatchedApps() {
   checkInternet && curl -sL -o "$simplifyNext/dl.json" "https://raw.githubusercontent.com/arghya339/Simplify/refs/heads/next/dl.json"
-  mapfile -t names < <(jq -r '.[].name' $simplifyNext/dl.json)
+  [ $HideOutdatedGetPatched == false ] && mapfile -t names < <(jq -r '.[].name' $simplifyNext/dl.json) || mapfile -t names < <(jq -r --argjson iod false '.[] | select(.isOutdated == $iod) | .name' $simplifyNext/dl.json)
   selected_pre_patched_app=0
   while true; do
     menu names bButtons "" "" "$selected_pre_patched_app" && selected_pre_patched_app=$selected_option_idx || break

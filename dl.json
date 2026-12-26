@@ -2,6 +2,7 @@
   {
     "name": "YouTube Morphe",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "universal": "youtube-morphe.apk",
@@ -22,8 +23,55 @@
     }
   },
   {
+    "name": "YouTube ReVanced Extended Fork",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "youtube-stable-anddea.apk",
+        "arm64-v8a": "youtube-stable-arm64-v8a-anddea.apk",
+        "armeabi-v7a": "youtube-stable-armeabi-v7a-anddea.apk",
+        "x86_64": "youtube-stable-x86_64-anddea.apk",
+        "x86": "youtube-stable-x86-anddea.apk"
+      },
+      "beta": {
+        "universal": "youtube-beta-anddea.apk",
+        "arm64-v8a": "youtube-beta-arm64-v8a-anddea.apk",
+        "armeabi-v7a": "youtube-beta-armeabi-v7a-anddea.apk",
+        "x86_64": "youtube-beta-x86_64-anddea.apk",
+        "x86": "youtube-beta-x86-anddea.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "YouTube Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "youtube-reseam.apk",
+        "arm64-v8a": "youtube-arm64-v8a-reseam.apk",
+        "armeabi-v7a": "youtube-armeabi-v7a-reseam.apk",
+        "x86_64": "youtube-x86_64-reseam.apk",
+        "x86": "youtube-x86-reseam.apk"
+      },
+      "beta": {
+        "universal": "youtube-beta-reseam.apk",
+        "arm64-v8a": "youtube-arm64-v8a-beta-reseam.apk",
+        "armeabi-v7a": "youtube-armeabi-v7a-beta-reseam.apk",
+        "x86_64": "youtube-x86_64-beta-reseam.apk",
+        "x86": "youtube-x86-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
     "name": "YouTube ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "youtube-revanced.apk",
@@ -52,6 +100,7 @@
   {
     "name": "YouTube ReVanced Extended",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "youtube-revanced-extended.apk",
@@ -67,47 +116,14 @@
         "x86_64": "youtube-beta-x86_64-revanced-extended.apk",
         "x86": "youtube-beta-x86-revanced-extended.apk"
       },
-      "stable_lite": {
-        "arm64-v8a": "youtube-lite-arm64-v8a-revanced-extended.apk",
-        "armeabi-v7a": "youtube-lite-armeabi-v7a-revanced-extended.apk"
-      },
-      "beta_lite": {
-        "arm64-v8a": "youtube-lite-beta-arm64-v8a-revanced-extended.apk",
-        "armeabi-v7a": "youtube-lite-beta-armeabi-v7a-revanced-extended.apk"
-      }
-    }
-  },
-  {
-    "name": "YouTube ReVanced Extended Fork",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "youtube-stable-anddea.apk",
-        "arm64-v8a": "youtube-stable-arm64-v8a-anddea.apk",
-        "armeabi-v7a": "youtube-stable-armeabi-v7a-anddea.apk",
-        "x86_64": "youtube-stable-x86_64-anddea.apk",
-        "x86": "youtube-stable-x86-anddea.apk"
-      },
-      "beta": {
-        "universal": "youtube-beta-anddea.apk",
-        "arm64-v8a": "youtube-beta-arm64-v8a-anddea.apk",
-        "armeabi-v7a": "youtube-beta-armeabi-v7a-anddea.apk",
-        "x86_64": "youtube-beta-x86_64-anddea.apk",
-        "x86": "youtube-beta-x86-anddea.apk"
-      },
-      "stable_lite": {
-        "arm64-v8a": "youtube-lite-arm64-v8a--anddea.apk",
-        "armeabi-v7a": "youtube-lite-armeabi-v7a-anddea.apk"
-      },
-      "beta_lite": {
-        "arm64-v8a": "youtube-lite-beta-arm64-v8a-anddea.apk",
-        "armeabi-v7a": "youtube-lite-beta-armeabi-v7a-anddea.apk"
-      }
+      "stable_lite": {},
+      "beta_lite": {}
     }
   },
   {
     "name": "YouTube ReVanced Extended Android 6-7",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "youtube-revanced-extended-android-6-7.apk",
@@ -122,24 +138,9 @@
     }
   },
   {
-    "name": "YouTube RVX Android 6-7 Fork",
-    "repo": "arghya339/ReVancedApp-Actions",
-    "assets": {
-      "stable": {
-        "universal": "youtube-revanced-extended-android-6-7-arghya339.apk",
-        "arm64-v8a": "youtube-arm64-v8a-revanced-extended-android-6-7-arghya339.apk",
-        "armeabi-v7a": "youtube-armeabi-v7a-revanced-extended-android-6-7-arghya339.apk",
-        "x86_64": "youtube-x86_64-revanced-extended-android-6-7-arghya339.apk",
-        "x86": "youtube-x86-revanced-extended-android-6-7-arghya339.apk"
-      },
-      "beta": {},
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
     "name": "YouTube ReVanced Extended Android 5",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "youtube-revanced-extended-android-5.apk",
@@ -156,6 +157,7 @@
   {
     "name": "YT Music Morphe",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "arm64-v8a": "youtube-music-arm64-v8a-morphe.apk",
@@ -174,8 +176,45 @@
     }
   },
   {
+    "name": "YT Music ReVanced Extended Fork",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "youtube-music-stable-arm64-v8a-anddea.apk",
+        "armeabi-v7a": "youtube-music-stable-armeabi-v7a-anddea.apk",
+        "x86_64": "youtube-music-stable-x86_64-anddea.apk",
+        "x86": "youtube-music-stable-x86-anddea.apk"
+      },
+      "beta": {
+        "arm64-v8a": "youtube-music-beta-arm64-v8a-anddea.apk",
+        "armeabi-v7a": "youtube-music-beta-armeabi-v7a-anddea.apk",
+        "x86_64": "youtube-music-beta-x86_64-anddea.apk",
+        "x86": "youtube-music-beta-x86-anddea.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "YT Music Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "youtube-music-arm64-v8a-reseam.apk"
+      },
+      "beta": {
+        "arm64-v8a": "youtube-music-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
     "name": "YT Music ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "arm64-v8a": "youtube-music-arm64-v8a-revanced.apk",
@@ -196,6 +235,7 @@
   {
     "name": "YT Music ReVanced Extended",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "arm64-v8a": "youtube-music-arm64-v8a-revanced-extended.apk",
@@ -214,51 +254,46 @@
     }
   },
   {
-    "name": "YT Music ReVanced Extended Fork",
+    "name": "Facebook Reseam",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "arm64-v8a": "youtube-music-stable-arm64-v8a-anddea.apk",
-        "armeabi-v7a": "youtube-music-stable-armeabi-v7a-anddea.apk",
-        "x86_64": "youtube-music-stable-x86_64-anddea.apk",
-        "x86": "youtube-music-stable-x86-anddea.apk"
+        "arm64-v8a": "facebook-arm64-v8a-reseam.apk"
       },
       "beta": {
-        "arm64-v8a": "youtube-music-beta-arm64-v8a-anddea.apk",
-        "armeabi-v7a": "youtube-music-beta-armeabi-v7a-anddea.apk",
-        "x86_64": "youtube-music-beta-x86_64-anddea.apk",
-        "x86": "youtube-music-beta-x86-anddea.apk"
+        "arm64-v8a": "facebook-arm64-v8a-beta-reseam.apk"
       },
       "stable_lite": {},
       "beta_lite": {}
     }
   },
   {
-    "name": "YT Music RVX Android 7",
-    "repo": "arghya339/ReVancedApp-Actions",
+    "name": "Hushfacebook",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "arm64-v8a": "youtube-music-android-7-arm64-v8a-revanced-extended.apk",
-        "armeabi-v7a": "youtube-music-android-7-armeabi-v7a-revanced-extended.apk",
-        "x86_64": "youtube-music-android-7-x86_64-revanced-extended.apk",
-        "x86": "youtube-music-android-7-x86-revanced-extended.apk"
+        "arm64-v8a": "facebook-arm64-v8a-hushfacebook.apk"
       },
-      "beta": {},
+      "beta": {
+        "arm64-v8a": "facebook-arm64-v8a-beta-hushfacebook.apk"
+      },
       "stable_lite": {},
       "beta_lite": {}
     }
   },
   {
-    "name": "YT Music RVX Android 5-6",
-    "repo": "arghya339/ReVancedApp-Actions",
+    "name": "Facebook DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
-        "arm64-v8a": "youtube-music-android-5-6-arm64-v8a-revanced-extended.apk",
-        "armeabi-v7a": "youtube-music-android-5-6-armeabi-v7a-revanced-extended.apk",
-        "x86_64": "youtube-music-android-5-6-x86_64-revanced-extended.apk",
-        "x86": "youtube-music-android-5-6-x86-revanced-extended.apk"
+        "arm64-v8a": "facebook-arm64-v8a-derevanced.apk"
       },
-      "beta": {},
+      "beta": {
+        "arm64-v8a": "facebook-arm64-v8a-beta-derevanced.apk"
+      },
       "stable_lite": {},
       "beta_lite": {}
     }
@@ -266,6 +301,7 @@
   {
     "name": "Facebook ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "arm64-v8a": "facebook-arm64-v8a-revanced.apk"
@@ -278,17 +314,14 @@
     }
   },
   {
-    "name": "Piko Twitter",
+    "name": "Piko IG Lite",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "universal": "twitter-stable-piko.apk",
-        "arm64-v8a": "twitter-arm64-v8a-stable-piko.apk"
+        "arm64-v8a": "instagram-arm64-v8a-piko-ig-lite.apk"
       },
-      "beta": {
-        "universal": "twitter-beta-piko.apk",
-        "arm64-v8a": "twitter-arm64-v8a-beta-piko.apk"
-      },
+      "beta": {},
       "stable_lite": {},
       "beta_lite": {}
     }
@@ -296,6 +329,7 @@
   {
     "name": "Piko Instagram",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "arm64-v8a": "instagram-arm64-v8a-piko.apk"
@@ -308,8 +342,24 @@
     }
   },
   {
+    "name": "Instagram Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "instagram-arm64-v8a-reseam.apk"
+      },
+      "beta": {
+        "arm64-v8a": "instagram-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
     "name": "Instagram ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "arm64-v8a": "instagram-arm64-v8a-revanced.apk"
@@ -322,8 +372,52 @@
     }
   },
   {
+    "name": "HushThreads",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "threads-arm64-v8a-hushthreads.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Threads DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "threads-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "arm64-v8a": "threads-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Threads Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "threads-arm64-v8a-reseam.apk"
+      },
+      "beta": {
+        "arm64-v8a": "threads-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
     "name": "Threads ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "arm64-v8a": "threads-arm64-v8a-revanced.apk"
@@ -336,8 +430,241 @@
     }
   },
   {
+    "name": "AdGuard hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "adguard-hoo-dles.apk"
+      },
+      "beta": {
+        "universal": "adguard-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "AdGuard rushiranpise",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "adguard-rushiranpise.apk"
+      },
+      "beta": {
+        "universal": "adguard-beta-rushiranpise.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Adobe Acrobat",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "adobe-acrobat-rushiranpise.apk"
+      },
+      "beta": {
+        "universal": "adobe-acrobat-beta-rushiranpise.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "AliExpress",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "aliexpress-hxreborn.apk",
+        "armeabi-v7a": "aliexpress-hxreborn.apk"
+      },
+      "beta": {
+        "arm64-v8a": "aliexpress-beta-hxreborn.apk",
+        "armeabi-v7a": "aliexpress-beta-hxreborn.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Amazon Shopping",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "amazon-shopping-rushiranpise.apk"
+      },
+      "beta": {
+        "universal": "amazon-shopping-beta-rushiranpise.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Brave Browser",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "brave-browser-arm64-v8a-bufferk.apk"
+      },
+      "beta": {
+        "arm64-v8a": "brave-browser-arm64-v8a-beta-bufferk.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "CamScanner hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "camscanner-hoo-dles.apk"
+      },
+      "beta": {
+        "arm64-v8a": "camscanner-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "CamScanner Heval",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {},
+      "beta": {
+        "arm64-v8a": "camscanner-beta-heval99.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Chess",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "chess-prathxm.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Discord Revenge",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "discord-revenge.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Discord Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "discord-reseam.apk"
+      },
+      "beta": {
+        "universal": "discord-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Duolingo hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "duolingo-hoo-dles.apk"
+      },
+      "beta": {
+        "arm64-v8a": "duolingo-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Duolingo ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "duolingo-revanced.apk"
+      },
+      "beta": {
+        "universal": "duolingo-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Gmail",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "gmail-bearinmindcat.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Google Photos DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "gg-photos-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "arm64-v8a": "gg-photos-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Loki Photos DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "gg-photos-arm64-v8a-loki.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
     "name": "Google Photos ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "arm64-v8a": "google-photos-arm64-v8a-revanced.apk",
@@ -356,93 +683,9 @@
     }
   },
   {
-    "name": "Facebook Messenger ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "arm64-v8a": "messenger-arm64-v8a-revanced.apk"
-      },
-      "beta": {
-        "arm64-v8a": "messenger-arm64-v8a-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Spotify ReVanced Extended Fork",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "arm64-v8a": "spotjfy-arm64-v8a-anddea.apk"
-      },
-      "beta": {
-        "arm64-v8a": "spotjfy-beta-arm64-v8a-beta-anddea.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "TikTok ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "tiktok-revanced.apk"
-      },
-      "beta": {
-        "universal": "tiktok-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Twitch ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "twitch-revanced.apk",
-        "arm64-v8a": "twitch-arm64-v8a-revanced.apk"
-      },
-      "beta": {
-        "universal": "twitch-beta-revanced.apk",
-        "arm64-v8a": "twitch-arm64-v8a-beta-piko.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Reddit Morphe",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "reddit-morphe.apk"
-      },
-      "beta": {
-        "universal": "reddit-beta-morphe.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Reddit ReVanced Extended ARSCLib",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "reddit-revanced-extended-arsclib.apk",
-        "arm64-v8a": "reddit-arm64-v8a-revanced-extended-arsclib.apk"
-      },
-      "beta": {},
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
     "name": "Lightroom ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "arm64-v8a": "lightroom-revanced.apk"
@@ -455,11 +698,12 @@
     }
   },
   {
-    "name": "Truecaller",
+    "name": "Medium",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "arm64-v8a": "truecaller-arm64-v8a-paresh.apk"
+        "arm64-v8a": "medium-arm64-v8a-bufferk.apk"
       },
       "beta": {},
       "stable_lite": {},
@@ -467,16 +711,421 @@
     }
   },
   {
-    "name": "Tumblr ReVanced",
+    "name": "HushMessenger",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "universal": "tumblr-revanced.apk",
-        "arm64-v8a": "tumblr-arm64-v8a-revanced.apk"
+        "arm64-v8a": "messenger-arm64-v8a-hushmessenger.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Facebook Messenger Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "messenger-arm64-v8a-reseam.apk"
       },
       "beta": {
-        "universal": "tumblr-beta-revanced.apk",
-        "arm64-v8a": "tumblr-arm64-v8a-beta-revanced.apk"
+        "arm64-v8a": "messenger-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Facebook Messenger DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "messenger-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "arm64-v8a": "messenger-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Facebook Messenger ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "messenger-arm64-v8a-revanced.apk"
+      },
+      "beta": {
+        "arm64-v8a": "messenger-arm64-v8a-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "MyFitnessPal ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "MyFitnessPal-revanced.apk"
+      },
+      "beta": {
+        "universal": "MyFitnessPal-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Nova Launcher Dropped",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "nova-launcher-indrastorms.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Nova Launcher Hyzor",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "nova-launcher-hyzor.apk",
+        "armeabi-v7a": "nova-launcher-hyzor.apkk"
+      },
+      "beta": {
+        "arm64-v8a": "nova-launcher-beta-hyzor.apk",
+        "armeabi-v7a": "nova-launcher-beta-hyzor.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Photomath DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "photomath-derevanced.apk"
+      },
+      "beta": {
+        "universal": "photomath-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Photomath ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "photomath-revanced.apk"
+      },
+      "beta": {
+        "universal": "photomath-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Pinterest Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "pinterest-reseam.apk"
+      },
+      "beta": {
+        "universal": "pinterest-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Pinterest Browzomje",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "pinterest-browzomje.apk"
+      },
+      "beta": {
+        "universal": "pinterest-beta-browzomje.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Prime Video Morphe",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "prime-video-arm64-v8a-hoo-dles.apk"
+      },
+      "beta": {
+        "arm64-v8a": "prime-video-arm64-v8a-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Proton Mail DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "protonmail-derevanced.apk"
+      },
+      "beta": {
+        "universal": "protonmail-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Proton Mail ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "protonmail-revanced.apk"
+      },
+      "beta": {
+        "universal": "protonmail-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Proton VPN hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "protonvpn-hoo-dles.apk"
+      },
+      "beta": {
+        "universal": "protonvpn-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Proton VPN rushiranpise",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "protonvpn-rushiranpise.apk"
+      },
+      "beta": {
+        "universal": "protonvpn-beta-rushiranpise.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Proton VPN ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "protonvpn-revanced.apk"
+      },
+      "beta": {
+        "universal": "protonvpn-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Psiphon",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "psiphon-rushiranpise.apk"
+      },
+      "beta": {
+        "universal": "psiphon-beta-rushiranpise.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "RAR DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "rar-derevanced.apk"
+      },
+      "beta": {
+        "universal": "rar-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "RAR ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "rar-revanced.apk"
+      },
+      "beta": {
+        "universal": "rar-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Reddit Morphe",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "reddit-morphe.apk",
+        "arm64-v8a": "reddit-arm64-v8a-morphe.apk"
+      },
+      "beta": {
+        "universal": "reddit-beta-morphe.apk",
+        "arm64-v8a": "reddit-arm64-v8a-beta-morphe.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Reddit Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "reddit-reseam.apk",
+        "arm64-v8a": "reddit-arm64-v8a-reseam.apk"
+      },
+      "beta": {
+        "universal": "reddit-beta-reseam.apk",
+        "arm64-v8a": "reddit-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Reddit ReVanced Extended ARSCLib",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "reddit-revanced-extended-arsclib.apk",
+        "arm64-v8a": "reddit-arm64-v8a-revanced-extended-arsclib.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Smart Launcher",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "smart-launcher-hoo-dles.apk"
+      },
+      "beta": {
+        "universal": "smart-launcher-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Solid Explorer hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "solid-explorer-hoo-dles.apk"
+      },
+      "beta": {
+        "arm64-v8a": "solid-explorer-beta-hoo-dles.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Solid Explorer Scrazzz",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "solid-explorer-arm64-v8a-scrazzz.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "SoundCloud DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "soundcloud-derevanced.apk",
+        "arm64-v8a": "soundcloud-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "universal": "soundcloud-beta-derevanced.apk",
+        "arm64-v8a": "soundcloud-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "SoundCloud hoodles",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "soundcloud-hoo-dles.apk"
+      },
+      "beta": {
+        "universal": "soundcloud-beta-hoo-dles.apk"
       },
       "stable_lite": {},
       "beta_lite": {}
@@ -485,6 +1134,7 @@
   {
     "name": "SoundCloud ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "soundcloud-revanced.apk",
@@ -499,78 +1149,9 @@
     }
   },
   {
-    "name": "Duolingo ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "duolingo-revanced.apk"
-      },
-      "beta": {
-        "universal": "duolingo-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Photomath ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "photomath-revanced.apk"
-      },
-      "beta": {
-        "universal": "photomath-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Proton VPN ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "protonvpn-revanced.apk"
-      },
-      "beta": {
-        "universal": "protonvpn-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Proton Mail ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "protonmail-revanced.apk"
-      },
-      "beta": {
-        "universal": "protonmail-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "RAR ReVanced",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "rar-revanced.apk"
-      },
-      "beta": {
-        "universal": "rar-beta-revanced.apk"
-      },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
     "name": "Strava ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "arm64-v8a": "strava-arm64-v8a-revanced.apk"
@@ -583,28 +1164,345 @@
     }
   },
   {
-    "name": "Prime Video ReVanced",
+    "name": "Tasker",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "arm64-v8a": "prime-video-arm64-v8a-revanced.apk"
+        "universal": "tasker-indrastorms.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Telegram Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "telegram-reseam.apk"
       },
       "beta": {
-        "arm64-v8a": "prime-video-beta-arm64-v8a-revanced.apk"
+        "universal": "telegram-beta-reseam.apk"
       },
       "stable_lite": {},
       "beta_lite": {}
     }
   },
   {
-    "name": "Disney+ ReVanced",
+    "name": "TeraBox",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "arm64-v8a": "disney-revanced.apk"
+        "universal": "terabox-rushiranpise.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TickTick",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "ticktick-arm64-v8a-badfella.apk"
       },
       "beta": {
-        "arm64-v8a": "disney-beta-revanced.apk"
+        "arm64-v8a": "ticktick-arm64-v8a-beta-badfella.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TikTok Icysymmetra",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tiktok-icysymmetra.apk"
+      },
+      "beta": {
+        "universal": "tiktok-beta-icysymmetra.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TikTok DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tiktok-derevanced.apk"
+      },
+      "beta": {
+        "universal": "tiktok-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TikTok Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tiktok-reseam.apk"
+      },
+      "beta": {
+        "universal": "tiktok-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TikTok ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "tiktok-revanced.apk"
+      },
+      "beta": {
+        "universal": "tiktok-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TikTok Asia",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tiktok-asia-derevanced.apk"
+      },
+      "beta": {
+        "universal": "tiktok-asia-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "TradingView",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tradingview-hxreborn.apk"
+      },
+      "beta": {
+        "universal": "tradingview-beta-hxreborn.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Truecaller Bufferk",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "truecaller-arm64-v8a-bufferk.apk"
+      },
+      "beta": {
+        "arm64-v8a": "truecaller-arm64-v8a-beta-bufferk.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Truecaller Heval",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "truecaller-arm64-v8a-heval99.apk"
+      },
+      "beta": {
+        "arm64-v8a": "truecaller-arm64-v8a-beta-heval99.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Paresh Truecaller",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "arm64-v8a": "truecaller-arm64-v8a-paresh.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Tumblr DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tumblr-derevanced.apk",
+        "arm64-v8a": "tumblr-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "universal": "tumblr-beta-derevanced.apk",
+        "arm64-v8a": "tumblr-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "HushTumblr",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "tumblr-hushtumblr.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Tumblr ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "tumblr-revanced.apk",
+        "arm64-v8a": "tumblr-arm64-v8a-revanced.apk"
+      },
+      "beta": {
+        "universal": "tumblr-beta-revanced.apk",
+        "arm64-v8a": "tumblr-arm64-v8a-beta-revanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Twitch DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "twitch-derevanced.apk",
+        "arm64-v8a": "twitch-arm64-v8a-derevanced.apk"
+      },
+      "beta": {
+        "universal": "twitch-beta-derevanced.apk",
+        "arm64-v8a": "twitch-arm64-v8a-beta-derevanced.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Twitch Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "twitch-reseam.apk",
+        "arm64-v8a": "twitch-arm64-v8a-reseam.apk"
+      },
+      "beta": {
+        "universal": "twitch-beta-reseam.apk",
+        "arm64-v8a": "twitch-arm64-v8a-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Twitch ReVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
+    "assets": {
+      "stable": {
+        "universal": "twitch-revanced.apk",
+        "arm64-v8a": "twitch-arm64-v8a-revanced.apk"
+      },
+      "beta": {
+        "universal": "twitch-beta-revanced.apk",
+        "arm64-v8a": "twitch-arm64-v8a-beta-piko.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Piko Twitter",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "twitter-stable-piko.apk"
+      },
+      "beta": {
+        "universal": "twitter-beta-piko.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Piko NewX Twitter",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "twitter-piko-newx.apk"
+      },
+      "beta": {},
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Twitter Reseam",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "twitter-reseam.apk"
+      },
+      "beta": {
+        "universal": "twitter-beta-reseam.apk"
+      },
+      "stable_lite": {},
+      "beta_lite": {}
+    }
+  },
+  {
+    "name": "Viber DeVanced",
+    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
+    "assets": {
+      "stable": {
+        "universal": "viber-derevanced.apk"
+      },
+      "beta": {
+        "universal": "viber-beta-derevanced.apk"
       },
       "stable_lite": {},
       "beta_lite": {}
@@ -613,6 +1511,7 @@
   {
     "name": "Viber ReVanced",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": true,
     "assets": {
       "stable": {
         "universal": "viber-revanced.apk"
@@ -625,41 +1524,31 @@
     }
   },
   {
-    "name": "Crunchyroll ReVanced",
+    "name": "Waze",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "universal": "crunchyroll-revanced.apk"
+        "universal": "waze-rushiranpise.apk"
       },
       "beta": {
-        "universal": "crunchyroll-beta-revanced.apk"
+        "universal": "waze-beta-rushiranpise.apk"
       },
       "stable_lite": {},
       "beta_lite": {}
     }
   },
   {
-    "name": "MyFitnessPal ReVanced",
+    "name": "WhatsApp",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
-        "universal": "MyFitnessPal-revanced.apk"
+        "arm64-v8a": "whatsapp-arm64-v8a-mightymich.apk"
       },
       "beta": {
-        "universal": "MyFitnessPal-beta-revanced.apk"
+        "arm64-v8a": "whatsapp-arm64-v8a-beta-mightymich.apk"
       },
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "AdGuard",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "adguard-hoo-dles.apk"
-      },
-      "beta": {},
       "stable_lite": {},
       "beta_lite": {}
     }
@@ -667,47 +1556,14 @@
   {
     "name": "WPS Office",
     "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
+    "isOutdated": false,
     "assets": {
       "stable": {
         "universal": "wps-office-hoo-dles.apk"
       },
-      "beta": {},
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Solid Explorer",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "arm64-v8a": "solid-explorer-arm64-v8a-scrazzz.apk"
+      "beta": {
+        "universal": "wps-office-beta-hoo-dles.apk"
       },
-      "beta": {},
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Nova Launcher",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "nova-launcher-indrastorms.apk"
-      },
-      "beta": {},
-      "stable_lite": {},
-      "beta_lite": {}
-    }
-  },
-  {
-    "name": "Tasker",
-    "repo": "FiorenMas/Revanced-And-Revanced-Extended-Non-Root",
-    "assets": {
-      "stable": {
-        "universal": "tasker-indrastorms.apk"
-      },
-      "beta": {},
       "stable_lite": {},
       "beta_lite": {}
     }

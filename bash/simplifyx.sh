@@ -112,7 +112,7 @@ dl() {
   done
 }
 
-scripts+=(preferences art symbol ghAuth fetchAssets dlGitHost fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector toggleMenu managePatches editOptions editOptionsJson buildPatchCmd ieSelections patchedApps dlPatchedApps)
+scripts+=(preferences art symbol ghAuth fetchAssets dlGitHost fetchAppsInfo portSelection resetSelection viewPatches workflow APKMdl fileSelector toggleMenu managePatches editOptions editOptionsJson buildPatchCmd ieSelections patchedApps getPatchedApps)
 run() {
   if [ $isAndroid == true ]; then
     [ ! -f "$PREFIX/bin/simplifyx" ] && ln -s ~/.simplifyx.sh $PREFIX/bin/simplifyx
@@ -199,14 +199,14 @@ selected_src=0
 while true; do
   sources=($(jq -r '.[].source' $simplifyNext/sources.json))
   patches_repo=($(jq -r '.[].patches' $simplifyNext/sources.json))
-  sources+=("Add Sources" Apps "Download Patched Apps" Settings); patches_repo+=("Add Custom Patches Sources" "Manage Patched Apps" "Download Patched Apps" "SimplifyNext Settings")
+  sources+=("Add Sources" Apps "Get Patched Apps" Settings); patches_repo+=("Add Custom Patches Sources" "Manage Patched Apps" "Download Patched Apps" "SimplifyNext Settings")
   menu sources eButtons patches_repo "" "$selected_src"
     selected_src=$selected_option_idx
     source="${sources[selected_src]}"
     echo "selected: $source"
     if [ "$source" == "Settings" ]; then
       configure
-    elif [ "$source" == "Download Patched Apps" ]; then
+    elif [ "$source" == "Get Patched Apps" ]; then
       viewDlPatchedApps
     elif [ "$source" == "Apps" ]; then
       ([ -f "$simplifyNext/patchedApps.json" ] && [ $(jq '. | length' $simplifyNext/patchedApps.json) -gt 0 ]) && viewPatchedApps

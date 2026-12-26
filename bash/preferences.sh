@@ -17,6 +17,7 @@ isAutoUpdatesDependencies=true
 isAutoUpdateAPKEditor=true
 isCliRelChl="Auto"
 isGmsRelChl="Auto"
+isHideOutdatedGetPatched=true
 
 isEnableOptionalFeatures=true
 isSearchEngine=DuckDuckGo
@@ -41,8 +42,8 @@ isI="com.android.vending"  # Installer package: options: com.android.vending (Pl
 isR=true  # Reinstall Existing Installed Package: options: 1 (true) / 0 (false) | default 1 because without this app can't be installed if installed and to-be-installed version code are same.
 isB=false  # Enable Version Roolback: options: 0 (false) / 1 (true)
 
-all_key=(RipLocale RipDpi RipLib ContinueOnError EnableStartupAnimation StartupAnimationDuration DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor CliRelChl GmsRelChl EnableOptionalFeatures SearchEngine AllowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
-all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isEnableStartupAnimation" "$isStartupAnimationDuration" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isCliRelChl" "$isGmsRelChl" "$isEnableOptionalFeatures" "$isSearchEngine" "$isAllowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
+all_key=(RipLocale RipDpi RipLib ContinueOnError EnableStartupAnimation StartupAnimationDuration DNS AutoUpdatesScript AutoUpdatesDependencies AutoUpdateAPKEditor CliRelChl GmsRelChl HideOutdatedGetPatched EnableOptionalFeatures SearchEngine AllowUniversalPatches HighlightedButtonSymbol ToggleSymbol SecureSymbol rmPtchrLog rmStockApk rmPatchedApk jdk)
+all_value=("$isRipLocale" "$isRipDpi" "$isRipLib" "$isContinueOnError" "$isEnableStartupAnimation" "$isStartupAnimationDuration" "$isDns" "$isAutoUpdatesScript" "$isAutoUpdatesDependencies" "$isAutoUpdateAPKEditor" "$isCliRelChl" "$isGmsRelChl" "$isHideOutdatedGetPatched" "$isEnableOptionalFeatures" "$isSearchEngine" "$isAllowUniversalPatches" "$isHighlightedButtonSymbol" "$isToggleSymbol" "$isSecureSymbol" "$isRmPtchrLog" "$isRmStockApk" "$isRmPatchedApk" "$isJdk")
 [ $isAndroid == true ] && { all_key+=(AutoUpdateAapt2 AutoUpdateTermux); all_value+=("$isAutoUpdateAapt2" "$isAutoUpdateTermux"); }
 all_key+=(InstallPackageFor KeepsData GrantAllRuntimePermissions InstalledAsTestOnly DisablePlayProtect DisableVerifyAdbInstalls Installer Reinstall EnableRoolback)
 all_value+=("$isU" "$isK" "$isG" "$isT" "$isV" "$isA" "$isI" "$isR" "$isB")
@@ -68,6 +69,7 @@ reloadConfig() {
   AutoUpdateAPKEditor=$(jq -r '.AutoUpdateAPKEditor' "$simplifyNextJson" 2>/dev/null)
   CliRelChl=$(jq -r '.CliRelChl' "$simplifyNextJson" 2>/dev/null)
   GmsRelChl=$(jq -r '.GmsRelChl' "$simplifyNextJson" 2>/dev/null)
+  HideOutdatedGetPatched=$(jq -r '.HideOutdatedGetPatched' "$simplifyNextJson" 2>/dev/null)
 
   EnableOptionalFeatures=$(jq -r '.EnableOptionalFeatures' "$simplifyNextJson" 2>/dev/null)
 
@@ -537,8 +539,8 @@ configure() {
         done
         ;;
       Updates)
-        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch" "Auto update APKEditor on launch" "CLI release channel" "GMS release channel")
-        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "" "" "" "MicroG release channel")
+        updatesOptions=("Check for script updates" "View Changelogs" "Check for dependencies updates" "Auto updates script on launch" "Auto updates dependencies on launch" "Auto update APKEditor on launch" "CLI release channel" "GMS release channel" "Hide Outdated in Get Patched Apps")
+        updatesDescriptions=("Manually updating SimplifyNext" "Check out the latest changes in this update" "Manually updating dependencies" "Auto updates SimplifyNext on launch" "" "" "" "MicroG release channel" "Remove outdated apps from get patched apps list")
         [ $isAndroid == true ] && { updatesOptions+=("Auto update Aapt2 on launch" "Auto update Termux on launch"); updatesDescriptions+=("" ""); }
         selected_up_opt=0
         while true; do
@@ -587,6 +589,10 @@ configure() {
                 GmsRelChl="${channels[selected_gms_rel_chl_idx]}"
                 config "GmsRelChl" "$GmsRelChl"
               fi
+              ;;
+            "Hide Outdated in Get Patched Apps")
+              confirmPrompt "Hide Outdated in Get Patched Apps" tfButtons $HideOutdatedGetPatched && HideOutdatedGetPatched=true || HideOutdatedGetPatched=false
+              config "HideOutdatedGetPatched" "$HideOutdatedGetPatched"
               ;;
             "Auto update Aapt2 on launch")
               confirmPrompt "AutoUpdateAapt2" tfButtons "$AutoUpdateAapt2" && AutoUpdateAapt2=true || AutoUpdateAapt2=false
